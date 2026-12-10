@@ -1,0 +1,36 @@
+# MoodieFoodie USER app
+
+The app people use. It owns ALL the data (accounts, devices, payments, Premium). The separate **ADMIN app** reads and controls that data through a private API protected by a shared secret (`ADMIN_API_KEY`).
+
+Deploy this folder as its own GitHub repo and its own Vercel project. Deploy the admin app as a second repo / second Vercel project.
+
+## Deploy on Vercel (GitHub + Vercel + free MongoDB Atlas)
+
+**1. MongoDB Atlas (free)**
+- Create a free cluster and a database user (username + password).
+- Network Access -> Add IP Address -> **Allow access from anywhere (0.0.0.0/0)**. Vercel has no fixed IP, so without this the app cannot connect.
+- Connect -> Drivers -> copy the connection string and put your database user's password in it. It starts with `mongodb+srv://`.
+
+**2. Make a secret.** 16+ random characters. This is your `ADMIN_API_KEY`. The admin app needs the exact same value.
+
+**3. GitHub.** Create a PRIVATE repo and upload the contents of this folder so that `package.json`, `backend.js`, `index.html` and the `api` folder are at the TOP of the repo (not inside another folder). `settings.env` and `data.json` are ignored on purpose.
+
+**4. Vercel.** Add New -> Project -> import the repo. Framework Preset: **Other**. Root Directory: the top of the repo. Before clicking Deploy, open Environment Variables and add:
+- `MONGODB_URI` = your connection string
+- `ADMIN_API_KEY` = your secret
+- `WEBHOOK_SECRET` = only if you use a payment gateway
+
+**5.** Deploy, then open the address Vercel gives you. That is the app. Give this address to the admin app as `USER_API_URL`.
+
+If something is wrong, the page itself says what is missing. After changing environment variables you must **Redeploy** (Deployments -> ... -> Redeploy).
+
+## Run on your own computer
+Run `start.bat` (Windows) or `./start.sh`, then open http://localhost:3000. No settings are needed locally (data is kept in `data.json`). For the admin app to connect locally, leave `ADMIN_API_KEY` empty in both apps.
+
+If you already have a `data.json` and later set `MONGODB_URI`, it is imported into MongoDB automatically the first time (only when the database is empty).
+
+## Good to know
+- Every account, device, payment and login session is stored as its own record in MongoDB, and saved before the app replies. Several Vercel servers can run at once without overwriting each other.
+- Good for a few thousand users. For much larger numbers, move to a normal always-on host and a proper per-collection database design.
+- The sign-up / login rate limits are kept per server instance (best effort on Vercel).
+- Free-plan limits and Premium unlocks are checked inside the app (recipes are generated in the browser).

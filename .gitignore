@@ -1,0 +1,6 @@
+node_modules/
+.env
+settings.env
+data.json
+data.json.tmp
+.vercel

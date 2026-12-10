@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "framework": null,
+  "functions": {
+    "api/index.js": { "includeFiles": "{backend.js,index.html}", "maxDuration": 30 }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+}

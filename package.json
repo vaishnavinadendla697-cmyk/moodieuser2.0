@@ -1,0 +1,11 @@
+{
+  "name": "moodiefoodie-user",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "start": "node backend.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "express": "^4.21.0",
+    "mongodb": "^6.10.0"
+  }
+}

@@ -1,0 +1,391 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>MoodieFoodie</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F8F7FF;--card:#fff;--ink:#1D1B3A;--mute:#4F4C72;--line:#E4E1F5;--chip:#EFEDFF;--acc:#E85D00;--pink:#E85D00;--mango:#FFC21A;--grape:#6C4CF5;--lime:#B6F03C;--on:#FFE8D6;--err:#C4003A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}*{box-sizing:border-box}
+body{background:linear-gradient(135deg,#FFE3CC,#E7E0FF 55%,#E6F9C4);color:var(--ink);font:500 16px/1.55 Figtree,system-ui,sans-serif;display:flex;justify-content:center}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;margin:0;line-height:1.08;letter-spacing:-.02em}
+#app{width:100%;max-width:440px;height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg);overflow:hidden}
+#app::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 18% 18%,#FFD6B0,transparent 34%),radial-gradient(circle at 88% 12%,#DDF7A0,transparent 30%),radial-gradient(circle at 72% 88%,#D6CCFF,transparent 36%);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translate(5%,3%) rotate(6deg) scale(1.1)}}
+header,main,nav,.auth,.splash{position:relative;z-index:1}
+@media(min-width:520px){body{align-items:center;padding:20px}#app{height:min(860px,calc(100dvh - 40px));border:10px solid #1D1B3A;border-radius:46px;box-shadow:0 30px 60px rgba(40,30,100,.3)}}
+main{flex:1;overflow-y:auto;padding:18px 16px 28px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;transition:transform .15s cubic-bezier(.3,1.6,.5,1)}
+button:active{transform:scale(.95)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--grape);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:12px 16px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line)}
+.pill{background:var(--lime);color:var(--ink);border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px}
+.plan{border:1.5px solid var(--ink);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:800;letter-spacing:.05em;color:var(--ink);background:#fff}.plan.pr{background:var(--mango)}
+.sub{display:flex;justify-content:space-between;padding:8px 16px;background:var(--chip);border-bottom:1px solid var(--line);font-size:14px;color:var(--mute);position:relative;z-index:1}.sub b{color:var(--ink)}.devbar{position:relative;z-index:1;padding:6px 12px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.3px;line-height:1.3;background:rgba(255,193,7,.18);border-bottom:1px solid rgba(255,193,7,.6);color:var(--ink)}
+.tile{display:inline-grid;place-items:center;background:#fff;border-radius:28%;box-shadow:0 8px 18px rgba(108,76,245,.25),inset 0 0 0 2px #FFE2C7;flex:none}
+.auth .tile,.splash .tile{animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px) rotate(-3deg)}}
+.wm{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;position:relative;display:inline-block;letter-spacing:-.03em;color:var(--ink);line-height:1.1}.wm em{font-style:normal;color:var(--acc)}.wm .sq{left:50%;width:50%}
+.ul{position:relative;display:inline-block}.sq{position:absolute;left:0;bottom:-5px;width:100%;height:7px}
+.hd{font-size:32px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 10px}.sh h3{font-size:19px}.sh span{font-size:13px;font-weight:700;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 8px 22px rgba(60,40,140,.09)}
+.btn{background:var(--ink);color:#fff;font-weight:800;border-radius:18px;padding:15px 20px;width:100%;font-size:17px;box-shadow:0 5px 0 var(--grape)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--grape)}.btn.sec{background:var(--chip);color:var(--ink);box-shadow:none;border:1px solid var(--line)}.btn.sm{width:auto;padding:8px 16px;font-size:14px;border-radius:999px;box-shadow:none}
+.cta{animation:pulse 2s infinite}@keyframes pulse{0%{box-shadow:0 5px 0 var(--grape),0 0 0 0 rgba(108,76,245,.5)}70%,100%{box-shadow:0 5px 0 var(--grape),0 0 0 14px rgba(108,76,245,0)}}
+.add{width:52px;height:52px;border-radius:16px;background:var(--grape);color:#fff;font-size:26px;flex:none;box-shadow:0 5px 0 var(--ink)}.add:active{transform:translateY(4px);box-shadow:none}
+.chip{display:inline-block;padding:9px 14px;margin:0 6px 8px 0;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:14px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip.q{border-style:dashed;background:transparent;color:var(--mute)}.mood{font-size:16px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mc{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 4px;text-align:center;position:relative}.mc .e{font-size:28px;display:block}.mc b{display:block}.mc small{color:var(--mute);font-size:12px}
+.mc.on{border-color:var(--ink);background:var(--on);box-shadow:0 4px 0 var(--ink)}.mc.on .e{animation:hop .5s}@keyframes hop{40%{transform:translateY(-8px) scale(1.2)}}
+.mc.on::after{content:"✓";position:absolute;top:6px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:grid;place-items:center}
+input{width:100%;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;margin-bottom:10px}::placeholder{color:var(--mute);opacity:1}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}.mute{color:var(--mute);font-size:14px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:22px;border:2px solid var(--mango)}
+nav{display:flex;background:rgba(255,255,255,.95);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;padding:8px 6px 4px;font-size:12px;font-weight:800;color:var(--mute);position:relative}nav button b{display:block;font-size:20px}nav .on{color:var(--ink)}nav .on b{animation:hop .5s}nav .on::before{content:"";position:absolute;top:-7px;left:30%;right:30%;height:4px;border-radius:4px;background:var(--acc)}
+.auth{padding:30px 20px;text-align:center;overflow-y:auto;height:100%}.auth>*{position:relative;z-index:1}.auth>.fl{position:absolute;z-index:0}.auth .tabs{display:flex;gap:8px;margin:18px 0 10px}.auth .tabs .chip{flex:1;margin:0;text-align:center}
+.auth .devnote{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,193,7,.15);border:1px solid rgba(255,193,7,.6);font-size:12px;font-weight:700;letter-spacing:.3px}.auth .f{text-align:left}.auth p button{color:var(--ink)!important}
+.fl{position:absolute;font-size:30px;animation:flt 5s ease-in-out infinite}@keyframes flt{50%{transform:translateY(-14px) rotate(10deg)}}
+.splash{height:100%;display:grid;place-content:center;justify-items:center;gap:14px}.splash>*{position:relative;z-index:1}.splash>.fl{position:absolute;z-index:0}
+.splash .tile{animation:boing 1s cubic-bezier(.2,1.6,.4,1) both,bob 3.2s 1s ease-in-out infinite}@keyframes boing{from{transform:scale(0) rotate(-25deg)}}
+.splash .wm,.splash p{animation:rise .6s .6s both}.splash p{animation-delay:.9s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+main.enter>*{animation:rise .5s both}main.enter>*:nth-child(2){animation-delay:.06s}main.enter>*:nth-child(3){animation-delay:.12s}main.enter>*:nth-child(4){animation-delay:.18s}main.enter>*:nth-child(5){animation-delay:.24s}main.enter>*:nth-child(n+6){animation-delay:.3s}
+.ov{position:absolute;inset:0;background:rgba(29,27,58,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--card);width:100%;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto;animation:up .35s cubic-bezier(.2,1.2,.4,1)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.perk{display:flex;gap:10px;margin:8px 0}.perk i{font-style:normal}
+.price{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:42px;font-weight:800;color:var(--acc)}
+.bar{height:10px;border-radius:9px;background:var(--chip);overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,var(--grape),var(--lime))}
+.lock{filter:blur(5px);pointer-events:none;user-select:none}
+.step{display:flex;gap:10px;margin:10px 0}.step.in{animation:rise .45s both}.step b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--mango);color:var(--ink);display:grid;place-items:center;font-size:13px}
+.pop{animation:pop .6s cubic-bezier(.2,1.5,.4,1)}@keyframes pop{from{transform:scale(.85);opacity:0}}
+.err{color:var(--err);font-weight:700;font-size:14px;margin:-4px 0 8px;min-height:1px}
+.banner{background:#fff;border:1.5px solid var(--ink);border-radius:18px;padding:10px 12px;margin-bottom:14px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 0 var(--lime)}
+.cm{font-size:14px;margin:4px 0}.ok{text-align:center;padding:10px 0}
+.toast{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;z-index:20;white-space:nowrap;animation:rise .4s both}
+.cooking{position:absolute;inset:0;z-index:15;background:rgba(248,247,255,.97);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:30px}
+.pot{animation:wob .5s ease-in-out infinite alternate}@keyframes wob{to{transform:rotate(3deg)}}
+.lid{animation:lid .6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes lid{50%{transform:translateY(-6px) rotate(-7deg)}}
+.st{stroke:#9C97C6;stroke-width:3;fill:none;stroke-linecap:round;animation:steam 1.4s ease-in-out infinite}.s2{animation-delay:.3s}.s3{animation-delay:.6s}
+@keyframes steam{0%{opacity:0;transform:translateY(10px)}50%{opacity:.9}100%{opacity:0;transform:translateY(-12px)}}
+.msgs{position:relative;height:26px;width:260px}.msgs span{position:absolute;inset:0;font-weight:700;animation:msg .87s both}.msgs span:nth-child(2){animation-delay:.87s}.msgs span:nth-child(3){animation-delay:1.74s}
+@keyframes msg{0%{opacity:0;transform:translateY(8px)}15%,80%{opacity:1;transform:none}100%{opacity:0}}
+.msgs span:nth-child(3){animation-fill-mode:both}
+.prog{width:210px;height:10px;border-radius:9px;background:var(--chip);overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--lime));animation:fill 2.6s ease-in-out both}@keyframes fill{from{width:0}to{width:100%}}
+.cf{position:absolute;width:9px;height:14px;border-radius:2px;z-index:30;pointer-events:none;animation:cf 1.5s ease-out forwards}@keyframes cf{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition:none!important}}
+a.btn{display:block;text-align:center;text-decoration:none}
+textarea{width:100%;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;margin-bottom:10px;resize:vertical}
+.rp{background:var(--chip);border-radius:12px;padding:10px;margin-top:8px}.qr{display:inline-block;background:#fff;padding:10px;border-radius:14px;border:1px solid var(--line)}.qr img,.qr canvas{display:block}
+
+.rm{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;margin:0 0 12px;color:var(--mute)}.rm input{width:18px;height:18px;margin:0;accent-color:var(--grape)}
+.snd{font-size:16px;line-height:1;margin-left:8px;padding:2px 4px}.cooking .snd{margin:0}
+.btn:disabled{opacity:.6;cursor:wait}
+.sup{width:100%;padding:12px 14px;border:2px solid var(--line,#e6e0f5);border-radius:14px;font:inherit;background:#fff;margin:6px 0 10px}
+textarea.sup{min-height:110px;resize:vertical}
+.supnote{font-size:13px;font-weight:700;margin:8px 0 0;color:var(--mute)}
+.sheet a.sm{display:block;text-align:center;text-decoration:none}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E5383B"/><stop offset="1" stop-color="#FFB020"/></linearGradient>
+<symbol id="logo" viewBox="0 0 100 100"><g stroke="#8A8A92" stroke-width="5" stroke-linecap="round" fill="none"><path d="M24 16L72 88"/><path d="M76 20L28 88"/><path d="M17 12L19 24M24 14L25 26M31 18L30 28" stroke-width="3"/></g><ellipse cx="80" cy="15" rx="7" ry="9" fill="#8A8A92" transform="rotate(25 80 15)"/><circle cx="50" cy="53" r="33" fill="#FFF6E0" stroke="#2A1A12" stroke-width="3"/><circle cx="50" cy="53" r="26" fill="none" stroke="#E8D7B8" stroke-width="2"/><ellipse cx="39" cy="46" rx="9" ry="8" fill="#fff" stroke="#2A1A12" stroke-width="2"/><ellipse cx="61" cy="46" rx="9" ry="8" fill="#fff" stroke="#2A1A12" stroke-width="2"/><circle cx="39" cy="46" r="4.3" fill="#F28C1B"/><circle cx="61" cy="46" r="4.3" fill="#F28C1B"/><path d="M37 62Q50 75 63 62" stroke="#D4301C" stroke-width="4.5" fill="none" stroke-linecap="round"/></symbol></defs></svg>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const isRegId=x=>/^u_[a-f0-9]{10}$/.test(String(x||""));
+const STYLES=["Hyderabadi","North Indian","South Indian","Punjabi","Bengali","Gujarati","Chinese","Thai","Italian","Mexican","Continental","Street Style"];
+const TYPES=["Healthy","Breakfast","Lunch","Snack","Dinner"];
+const SPICE={Hyderabadi:["cumin, garam masala and red chilli powder","dum (slow steam)"],"North Indian":["cumin, garam masala and turmeric","slow simmering"],"South Indian":["mustard seeds, cumin and black pepper","tempering"],Punjabi:["cumin, coriander powder and garam masala","bhunao (slow sauté)"],Bengali:["panch phoron and turmeric","gentle simmering"],Gujarati:["cumin, mustard seeds and turmeric","light tempering"],Chinese:["black pepper and chilli flakes","high-flame wok tossing"],Thai:["black pepper, turmeric and chilli flakes","quick simmering"],Italian:["black pepper, oregano and chilli flakes","slow sauté"],Mexican:["cumin, paprika and black pepper","pan roasting"],Continental:["black pepper and oregano","pan searing"],"Street Style":["chaat masala, red chilli powder and cumin","tawa frying"]};
+const MOOD={Cozy:["🧸","Comfort food, wrapped in a blanket.","Mood boost: eat it from a deep bowl on the sofa, slowly."],Energetic:["⚡","Bright, zesty and ready in a flash.","Mood boost: serve it piping hot and eat it right away while it is vibrant."],Lazy:["😴","Minimum effort, maximum flavour.","Mood boost: cook it in one pan and skip the washing up."],Romantic:["💘","Slow, rich and candlelit.","Mood boost: plate it nicely and finish with crushed black pepper."],Stressed:["🌧️","Soothing, gentle and warm.","Mood boost: breathe in the steam before your first bite."],Celebrating:["🎉","Festive and made to share.","Mood boost: serve it in one big dish and share it with everyone."]};
+const ADJ={Cozy:"Comfort",Energetic:"Zesty",Lazy:"One-Pan",Romantic:"Candlelit",Stressed:"Soothing",Celebrating:"Festive"};
+const FORM={Hyderabadi:["{m} Dum Biryani",null,"{m} Salan","{m} Masala Fry","{m} Paratha Roll"],"North Indian":["{m} Pulao",null,"{m} Masala","{m} Tikka","{m} Stuffed Paratha"],"South Indian":["{m} Masala Rice",null,"{m} Curry","{m} Roast","{m} Dosa"],Punjabi:["{m} Pulao",null,"{m} Masala","{m} Tikka","{m} Stuffed Paratha"],Bengali:["{m} Masala Rice",null,"{m} Jhol","{m} Bhaja","{m} Paratha"],Gujarati:["{m} Vaghareli Rice",null,"{m} Shaak","{m} Masala Fry","{m} Thepla"],Chinese:["{m} Fried Rice","{m} Hakka Noodles","{m} Stir-Fry","{m} Stir-Fry Bites","{m} Spring Rolls"],Thai:["{m} Fried Rice","{m} Thai Noodles","{m} Thai Curry","{m} Satay","{m} Thai Omelette"],Italian:["{m} Risotto","{m} Pasta","{m} Bake","{m} Skillet","{m} Toast"],Mexican:["{m} Burrito Bowl",null,"{m} Stew","{m} Skillet","{m} Breakfast Taco"],Continental:["{m} Rice Bowl","{m} Pasta","{m} Casserole","{m} Skillet","{m} Sandwich"],"Street Style":["{m} Tawa Pulao",null,"{m} Masala","{m} Chaat","{m} Grilled Sandwich"]};
+const DAL={Hyderabadi:"Dal","North Indian":"Dal Fry","South Indian":"Dal Curry",Punjabi:"Dal Tadka",Bengali:"Dal",Gujarati:"Dal",Chinese:"Lentil Soup",Thai:"Lentil Curry",Italian:"Lentil Soup",Mexican:"Bean Stew",Continental:"Lentil Stew","Street Style":"Dal Fry"};
+function mkTitle(ing,t){
+const one=x=>{x=cap(x.trim());return /^eggs$/i.test(x)?"Egg":/oes$/i.test(x)?x.slice(0,-2):/(us|ss)$/i.test(x)||x.length<4?x:x.replace(/s$/i,"")};
+const has=r=>ing.some(x=>r.test(x)),staple=/rice|noodle|pasta|spaghetti|macaroni|bread|roti|oil|salt|ghee|butter|sugar|flour|masala|spice/i;
+const PR=[/chicken/i,/mutton|lamb|goat/i,/fish|prawn|shrimp|salmon/i,/egg/i,/paneer/i,/tofu/i,/dal|lentil|moong|toor|masoor|rajma|chana|chickpea|beans/i,/potato|aloo/i,/mushroom/i];
+const hits=[];PR.forEach(r=>ing.forEach(x=>{if(r.test(x)&&!hits.includes(x))hits.push(x)}));const pm=hits[0],k=pm?PR.findIndex(r=>r.test(pm)):-1;
+const dal=k==6,veg=ing.filter(x=>!staple.test(x)).slice(0,2).map(one).join(" & ")||"Veg",f=FORM[S.style],others=ing.filter(x=>!staple.test(x)&&!hits.includes(x));
+const m=!pm?veg:dal?one(pm):[...hits.slice(0,2),...(hits.length<2&&k>=7?others.slice(0,1):[])].map(one).join(" & ");
+const only=n=>t.includes(n)&&!t.some(x=>x=="Lunch"||x=="Dinner"),rice=has(/rice/i),noo=has(/noodle|pasta|spaghetti|macaroni/i);
+let i=rice?0:noo?1:only("Breakfast")?4:only("Snack")?3:2,base=m.replace(/\s*dal$/i,"");
+const clean=x=>x.replace(/\s+/g," ").trim();
+if(dal&&i!=0)i=2;
+if(i==4&&!has(/bread|roti|chapati|paratha|dosa|idli|flour|atta|maida|rava|semolina|batter|tortilla|wrap/i)){const ind=/Indian|Hyder|Punjabi|Bengali|Gujarati|Street/.test(S.style);return clean(`${S.style} ${m} ${ind?"Bhurji":has(/egg/i)?(/Thai/.test(S.style)?"Omelette":/Italian/.test(S.style)?"Frittata":"Scramble"):"Breakfast Hash"}`)}
+if(dal&&i==2)return clean(`${S.style} ${base} ${DAL[S.style]}`);
+if(dal&&i==0&&/rajma/i.test(m)&&/Indian|Hyder|Punjabi|Gujarati|Street|Bengali/.test(S.style))return clean(`${S.style} Rajma Chawal`);
+if(dal&&i==0&&FORM[S.style][0].includes("Kh")||dal&&i==0&&/Indian|Hyder|Punjabi|Gujarati|Street/.test(S.style))return clean(`${S.style} ${base} Dal Khichdi`);
+return clean(`${S.style} ${(f[i]||f[2]).replace("{m}",m)}`)}
+const DISH={Healthy:"Light Bowl",Breakfast:"Morning Plate",Lunch:"Lunch Special",Snack:"Crispy Bites",Dinner:"Night Curry"};
+const SUG=["Onion","Tomato","Potato","Paneer","Rice","Egg","Chicken","Spinach","Capsicum","Curd"];
+let S={user:null,reg:false,by:"email",f:{nm:"",id:"",pw:""},help:{t:"Issue",m:""},rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set(),people:[],peopleLoaded:false,like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
+/* PAYMENT SETUP: money goes to this UPI ID (linked to the owner's bank account). Never put account numbers, PINs or secrets in this file. */
+/* SERVER ADDRESS: when this page is opened from the server (https://your-site/), it talks to that same server automatically.
+   Only if you host this page somewhere else, put the server address here, e.g. "https://moodiefoodie.onrender.com" */
+const SERVER_URL="";
+const API_BASE=(SERVER_URL||(/^https?:/.test(location.protocol)?location.origin:"http://localhost:3000")).replace(/\/$/,"");
+const PAY={upiId:"vaishnavin3755@nyes",payee:"VAISHNAVI N",amount:59,trustUtr:false,verifyUrl:API_BASE+"/verify",api:API_BASE,rzp:false};
+const payLink=()=>`upi://pay?pa=${encodeURIComponent(PAY.upiId)}&pn=${encodeURIComponent(PAY.payee)}&am=${PAY.amount}.00&cu=INR&tr=${encodeURIComponent(S.pay.order||"")}&tn=${encodeURIComponent("MoodieFoodie Premium "+(S.pay.order||""))}`;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AK="mf2:acc",SK="mf2:sess",TK="mf2:tok";let TOK="";
+function accts(){try{return JSON.parse(localStorage.getItem(AK)||"{}")}catch(e){return{}}}
+function putAcct(a){try{const all=accts();all[a.id]=a;localStorage.setItem(AK,JSON.stringify(all))}catch(e){}}
+const STORE_OK=(()=>{try{localStorage.setItem("mf2:t","1");localStorage.removeItem("mf2:t");return true}catch(e){return false}})();
+function sha256js(s){const P=[];for(let n=2;P.length<64;n++)if(P.every(p=>n%p))P.push(n);const K=P.map(p=>Math.floor((Math.cbrt(p)%1)*4294967296)),H=P.slice(0,8).map(p=>Math.floor((Math.sqrt(p)%1)*4294967296)),b=[...new TextEncoder().encode(s)],l=b.length*8;b.push(128);while(b.length%64!=56)b.push(0);for(let i=0;i<4;i++)b.push(0);for(let i=3;i>=0;i--)b.push((l>>>(i*8))&255);const r=(x,n)=>(x>>>n)|(x<<(32-n));
+for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];for(let i=16;i<64;i++){const a=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),c=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+a+w[i-7]+c)|0}
+let[a,c,d,e,f,g,hh,j]=H;for(let i=0;i<64;i++){const t1=(j+(r(f,6)^r(f,11)^r(f,25))+((f&g)^(~f&hh))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&c)^(a&d)^(c&d)))|0;j=hh;hh=g;g=f;f=(e+t1)|0;e=d;d=c;c=a;a=(t1+t2)|0}
+[a,c,d,e,f,g,hh,j].forEach((v,i)=>H[i]=(H[i]+v)|0)}return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
+function sha(t){const m="mf:"+t;try{return crypto.subtle.digest("SHA-256",new TextEncoder().encode(m)).then(b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""))}catch(e){return Promise.resolve(sha256js(m))}}
+const shaOld=t=>{try{return btoa(unescape(encodeURIComponent("mf:"+t)))}catch(e){return""}};/* hash format used by older builds on plain http */
+function loadAcct(k){const a=accts()[k];if(!a)return false;S.user={name:a.name,id:a.disp,key:k};S.until=a.until||0;S.prem=!!a.prem&&(!a.until||a.until>Date.now());S.posts=a.posts||[];S.used=a.used||0;S.fol=new Set((a.fol||[]).filter(isRegId));S.pend=a.pend||null;return true}
+function save(){if(!S.user)return;const o=accts()[S.user.key]||{};putAcct({...o,id:S.user.key,name:S.user.name,disp:S.user.id,prem:S.prem,used:S.used,fol:[...S.fol],pend:S.pend||null,until:S.until||0,posts:S.posts});syncSoon();}
+const LK="mf2:last";
+function setSess(k,rem,tok){try{[localStorage,sessionStorage].forEach(b=>{b.removeItem(SK);b.removeItem(TK)});const b=rem?localStorage:sessionStorage;b.setItem(SK,k);b.setItem(TK,tok||"");rem?localStorage.setItem(LK,JSON.stringify({by:S.by,id:S.f.id})):localStorage.removeItem(LK)}catch(e){}}
+function clrSess(){try{[localStorage,sessionStorage].forEach(b=>{b.removeItem(SK);b.removeItem(TK)})}catch(e){}}
+try{const l=JSON.parse(localStorage.getItem(LK)||"null");if(l&&l.id){S.by=l.by=="phone"?"phone":"email";S.f.id=l.id}}catch(e){}
+try{const k=localStorage.getItem(SK)||sessionStorage.getItem(SK);TOK=localStorage.getItem(TK)||sessionStorage.getItem(TK)||"";if(k&&TOK){if(loadAcct(k))S.rem=!!localStorage.getItem(TK)}else if(k)clrSess()}catch(e){}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const logo=(w=64)=>`<span class="tile" style="width:${w+(w>40?18:8)}px;height:${w+(w>40?18:8)}px"><svg width="${w}" height="${w}" role="img" aria-label="MoodieFoodie logo"><use href="#logo"/></svg></span>`;
+const SQ=`<svg class="sq" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><path d="M2 5Q14 0 26 4T50 4T74 4T98 3" stroke="#E85D00" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const wm=z=>`<span class="wm" style="font-size:${z}px">Moodie<em>Foodie</em>${SQ}</span>`;
+const FL=[["🍅","8%","6%"],["🌶️","82%","10%"],["🥕","6%","48%"],["🧅","88%","52%"],["🍋","14%","86%"],["🥑","78%","88%"]].map(([e,l,t],i)=>`<span class="fl" aria-hidden="true" style="left:${l};top:${t};animation-delay:${-i*.8}s">${e}</span>`).join("");
+const reduce=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const COOK_MS=2600;
+const Snd=(()=>{let c=null,m=null,T=[],nb=null,on=true;try{on=localStorage.getItem("mf2:snd")!="0"}catch(e){}
+const ctx=()=>{if(!c){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{c=new C();m=c.createGain();m.gain.value=.55;m.connect(c.destination)}catch(e){return null}}if(c.state=="suspended")c.resume();return c};
+const tone=(ty,f0,f1,d,v,vib,at)=>{if(!on||!ctx())return;const t=c.currentTime+(at||0),o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(m);if(vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=vib[0];lg.gain.value=vib[1];l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+d+.05)}o.start(t);o.stop(t+d+.05)};
+const hiss=(d,v,f,q,at)=>{if(!on||!ctx())return;if(!nb){nb=c.createBuffer(1,c.sampleRate,c.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=c.currentTime+(at||0),s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=nb;s.loop=true;fl.type="bandpass";fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(m);s.start(t);s.stop(t+d+.05)};
+const S_={boing:()=>tone("sine",440,130,.55,.5,[20,80]),bloop:()=>tone("sine",260,900,.13,.5),pop:()=>tone("sine",900,180,.07,.45),squeak:()=>{tone("square",1100,1900,.09,.12);tone("square",1500,2300,.07,.1,0,.11)},
+chop:()=>{hiss(.06,.7,2200,.8);tone("sine",170,60,.09,.55)},sizzle:()=>hiss(.8,.22,6000,.6),whistle:()=>tone("sine",420,1900,.5,.3,[7,35]),
+quack:()=>{tone("sawtooth",430,290,.16,.22,[40,25]);tone("sawtooth",400,260,.18,.2,[40,25],.2)}};
+const plan=[[0,"chop"],[220,"chop"],[440,"chop"],[660,"chop"],[300,"quack"],[870,"sizzle"],[1150,"pop"],[1330,"pop"],[1520,"squeak"],[1740,"bloop"],[1900,"bloop"],[2060,"bloop"],[2200,"whistle"],[2450,"boing"]];
+const clr=()=>{T.forEach(clearTimeout);T=[]};
+return{get on(){return on},unlock(){if(on)ctx()},
+toggle(){on=!on;try{localStorage.setItem("mf2:snd",on?"1":"0")}catch(e){}if(!on)clr();else tone("sine",300,800,.12,.4);return on},
+cook(){clr();if(!on||!ctx())return;const lap=()=>{plan.forEach(([t,n])=>T.push(setTimeout(S_[n],t)));T.push(setTimeout(lap,COOK_MS))};lap()},
+stop:clr,pop:S_.pop,
+done(){clr();tone("triangle",523,523,.16,.35,0,0);tone("triangle",659,659,.16,.35,0,.14);tone("triangle",784,784,.16,.35,0,.28);tone("triangle",1047,1047,.4,.4,0,.42);T.push(setTimeout(S_.boing,700))}}})();
+function syncSnd(){document.querySelectorAll('[data-a="snd"]').forEach(e=>{e.textContent=(Snd.on?"🔊":"🔇")+(e.dataset.t?(Snd.on?" Sound on":" Sound off"):"");e.setAttribute("aria-pressed",Snd.on)})}
+function burst(){if(reduce())return;const app=$("#app"),cols=["#E85D00","#B6F03C","#6C4CF5","#FF4F8B","#FFC21A"];for(let i=0;i<34;i++){const c=document.createElement("i");c.className="cf";c.style.cssText=`--x:${(Math.random()-.5)*380}px;--y:${140+Math.random()*340}px;--r:${Math.random()*720}deg;background:${cols[i%5]};left:50%;top:28%;animation-delay:${Math.random()*.15}s`;app.appendChild(c);setTimeout(()=>c.remove(),1800)}}
+function finish(){Snd.done();const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent="Your recipe is ready!";$("#app").appendChild(t);setTimeout(()=>t.remove(),2600);burst();const r=$("#rec"),m=$("main");if(r&&m)m.scrollTo({top:r.getBoundingClientRect().top-m.getBoundingClientRect().top+m.scrollTop-8,behavior:reduce()?"auto":"smooth"})}
+function splashV(){return`<div class="splash">${FL}${logo(96)}${wm(42)}<p class="mute">Cook to your mood</p></div>`}
+function cookingV(){const i=cap(S.ing[0]||"veggies");return`<div class="cooking" role="status" aria-live="polite"><svg class="pot" viewBox="0 -12 120 132" width="160" height="160" aria-hidden="true"><path class="st" d="M44 30q-7-8 0-15t0-13"/><path class="st s2" d="M60 28q-7-8 0-15t0-13"/><path class="st s3" d="M76 30q-7-8 0-15t0-13"/><g class="lid"><ellipse cx="60" cy="44" rx="36" ry="7" fill="#6C4CF5"/><rect x="54" y="34" width="12" height="9" rx="4" fill="#1D1B3A"/></g><path d="M22 52h76v28a22 22 0 0 1-22 22H44a22 22 0 0 1-22-22z" fill="#FF8A2A" stroke="#1D1B3A" stroke-width="3"/><rect x="12" y="60" width="12" height="8" rx="4" fill="#1D1B3A"/><rect x="96" y="60" width="12" height="8" rx="4" fill="#1D1B3A"/><circle cx="46" cy="74" r="4" fill="#1D1B3A"/><circle cx="74" cy="74" r="4" fill="#1D1B3A"/><path d="M48 84Q60 94 72 84" stroke="#1D1B3A" stroke-width="4" fill="none" stroke-linecap="round"/></svg><h2>Cooking up your recipe</h2><div class="msgs"><span>Chopping ${i}…</span><span>Heating the pan…</span><span>Stirring in ${S.mood.toLowerCase()} mood…</span></div><div class="prog"><i></i></div><button class="chip" data-a="snd" data-t="1" aria-pressed="${Snd.on}">${Snd.on?"🔊 Sound on":"🔇 Sound off"}</button></div>`}
+const TE={Healthy:"🥗",Breakfast:"🍳",Lunch:"🍱",Snack:"🥨",Dinner:"🌙"},SE={Hyderabadi:"🍛","North Indian":"🍞","South Indian":"🥞",Punjabi:"🧈",Bengali:"🐟",Gujarati:"🥘",Chinese:"🥢",Thai:"🍜",Italian:"🍝",Mexican:"🌮",Continental:"🥩","Street Style":"🥙"};
+function nutrition(r){const n=r.ing.length,sd=[...r.ing.join("")].reduce((a,c)=>a+c.charCodeAt(0),0),h=r.types.includes("Healthy");return{Calories:[190+n*42+sd%60-(h?40:0),"kcal",600],Protein:[8+n*2+sd%6,"g",40],Carbs:[22+n*5+sd%12-(h?6:0),"g",90],Fat:[6+n+sd%5-(h?2:0),"g",35],Fibre:[3+n+sd%3,"g",15]}}
+function gen(){const ing=S.ing,m=S.mode,[sp,tech]=SPICE[S.style],main=cap(ing.find(x=>/chicken|mutton|fish|prawn|egg|paneer|tofu/i.test(x))||ing[0]),t=S.types;
+const title=mkTitle(ing,t),L=a=>a.join(", ").replace(/, ([^,]*)$/," and $1").toLowerCase(),seen=new Set(),pick=r=>{const a=ing.filter(x=>r.test(x)&&!seen.has(x));a.forEach(x=>seen.add(x));return a};
+const sd=pick(/\b(oil|salt|ghee|butter|sugar)\b|spice|masala|powder/i),ba=pick(/rice|noodle|pasta|spaghetti|macaroni/i),lq=pick(/curd|yogh?urt|milk|cream|water|stock|sauce|ketchup|vinegar|juice/i),ml=pick(/chicken|mutton|lamb|goat|fish|prawn|shrimp|salmon/i),pn=pick(/paneer|tofu/i),eg=pick(/egg/i),pl=pick(/dal|lentil|moong|toor|masoor|rajma|chana|chickpea|beans/i),fl=pick(/flour|atta|maida|besan|rava|semolina|batter/i),br=pick(/bread|roti|chapati|paratha|tortilla|wrap|dosa|idli/i),vg=ing.filter(x=>!seen.has(x));
+const rice=ba.some(x=>/rice/i.test(x)),noo=ba.some(x=>!/rice/i.test(x)),beat=/Bhurji|Omelette|Scramble|Frittata/.test(title),curd=lq.some(x=>/curd|yogh?urt/i.test(x));
+const tq=/Biryani/.test(title)?tech:/Fry|Roast|Bhaja|Tikka|Satay|Bites|Skillet|Chaat|Bhurji|Scramble|Omelette|Frittata|Hash|Stir-Fry|Toast|Sandwich|Roll|Paratha|Dosa|Thepla|Taco/.test(title)?"shallow frying":/dum|tempering/.test(tech)?"slow simmering":tech;
+let st=[];
+if(vg.length)st.push(`Wash and chop the ${L(vg)}.`);
+if(ml.length)st.push(`Wash the ${L(ml)} and cut into bite-size pieces.`);
+if(pn.length)st.push(`Cut the ${L(pn)} into cubes.`);
+if(eg.length)st.push(beat?`Beat the ${L(eg)} with a pinch of salt.`:`Boil the ${L(eg)} for 8 minutes, then peel and halve.`);
+if(pl.length)st.push(`Wash the ${L(pl)} and boil until soft.`);
+if(rice)st.push("Rinse the rice until the water runs clear, then soak it for 20 minutes.");
+if(noo)st.push("Boil the noodles or pasta until just tender, then drain and set aside.");
+if(curd)st.push("Whisk the curd until smooth and keep it ready.");
+if(fl.length)st.push(`Mix the ${L(fl)} with a little water and salt until smooth.`);
+if(m!="Easy"&&(ml.length||pn.length))st.push(`Marinate the ${L([...ml,...pn])} with salt and turmeric${curd?" and the whisked curd":""} for 10 minutes.`);
+st.push(`Heat 2 tbsp oil in a pan and add ${sp}.`);
+if(m!="Easy"&&ing.some(x=>/onion/i.test(x)))st.push("Saute the onion until golden.");
+if(m!="Easy"&&ing.some(x=>/tomato/i.test(x)))st.push("Add the tomato and cook until soft and pulpy.");
+st.push(rice?`Add the prepared ingredients and cook for 5 minutes, then add the soaked rice with 2 cups of water and cook ${/Biryani/.test(title)?"on dum (slow steam)":"covered on low heat"} until the rice is fluffy.`:noo?"Add the prepared ingredients and cook until tender, then toss in the boiled noodles or pasta and mix well.":`Add the prepared ingredients and cook using ${tq} until done.`);
+if(curd)st.push("Lower the heat and stir in the whisked curd, cooking gently for 2 minutes so it does not split.");
+else if(lq.length)st.push(`Stir in the ${L(lq)} and simmer for 2 minutes.`);
+if(m=="Hard")st.push("Cover tightly and cook on low heat for 20 minutes, then rest for 5 minutes and garnish if you like.");
+if(br.length)st.push(`Serve with or inside the ${L(br)}.`);
+st.push("Taste, adjust salt and serve hot.");
+st.push(MOOD[S.mood][2]);if(t.includes("Healthy"))st.push("Healthy swap: use 1 tsp oil and steam or air-fry where possible.");
+if(t.includes("Snack"))st.push("Cut pieces small and cook until crisp for snack-style bites.");
+if(t.includes("Breakfast"))st.push("Serve warm.");
+if(t.some(x=>x=="Lunch"||x=="Dinner"))st.push("Serve hot as a main dish.");
+return{title,mood:S.mood,ing:[...ing],mode:m,types:[...t],style:S.style,time:{Easy:20,Medium:40,Hard:75}[m],steps:st}}
+let LT=null;
+function head(){return`<header>${logo(30)}${wm(22)}<span class="sp"></span><span class="pill">${S.prem?"Unlimited":Math.max(0,5-S.used)+" of 5 free left"}</span><button class="plan ${S.prem?"pr":""}" data-a="${S.prem?"tab":"paywall"}" data-v="me">${S.prem?"PREMIUM":"FREE"}</button></header><div class="sub"><span>Following <b>${S.fol.size}</b> · Cooking <b>${S.used}</b></span><span>${S.prem?"Premium plan":"Free plan"}<button class="snd" data-a="snd" aria-label="Sound on or off" aria-pressed="${Snd.on}">${Snd.on?"🔊":"🔇"}</button></span></div><div class="devbar" role="note">DO NOT FORGET YOUR PASSWORD!!</div>`}
+function render(){
+const a=$("#app");
+if(S.splash){a.innerHTML=splashV();return}
+if(!S.user){a.innerHTML=authV();return}
+const y=($("main")||{}).scrollTop||0,ent=LT!=S.tab;
+const nav=`<nav>${[["cook","🍳","Cook"],["home","📰","Feed"],["people","👥","People"],["me","😋","Me"]].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${S.tab==k?"on":""}"><b>${i}</b>${l}</button>`).join("")}</nav>`;
+a.innerHTML=`${head()}<main class="${ent?"enter":""}">${{home:homeV,cook:cookV,people:peopleV,me:meV}[S.tab]()}</main>${nav}${S.cook?cookingV():""}${S.modal?modalV():""}`;
+if(!ent&&$("main"))$("main").scrollTop=y;LT=S.tab;drawQR()}
+function authV(){const ph=S.by=="phone",v=x=>esc(S.f[x]||"").replace(/`/g,"&#96;");return`<div class="auth">${FL}${logo(84)}<div style="margin:16px 0 6px">${wm(40)}</div><p class="mute">Tell us what is in your kitchen. We will match your mood.</p><p class="devnote" role="note">DO NOT FORGET YOUR PASSWORD!!</p>
+<div class="tabs"><button type="button" class="chip ${!ph?"on":""}" data-a="by" data-v="email">Email</button><button type="button" class="chip ${ph?"on":""}" data-a="by" data-v="phone">Phone</button></div>
+<form id="authf" class="f card" novalidate>${S.reg?`<input id="nm" name="name" placeholder="Your name" autocomplete="name" value="${v("nm")}">`:""}
+<input id="id" name="username" ${ph?'type="tel" inputmode="numeric" placeholder="10-digit mobile number"':'type="email" placeholder="Email address"'} autocomplete="username" value="${v("id")}">
+<input id="pw" name="password" type="password" placeholder="Password (min 6 characters)" autocomplete="${S.reg?"new-password":"current-password"}" value="${v("pw")}">
+<label class="rm"><input type="checkbox" id="rem" ${S.rem?"checked":""}> Keep me logged in on this device</label>
+${STORE_OK?"":`<div class="err" role="alert">Your browser is blocking site storage (private mode?), so accounts cannot be saved. Turn that off and reload.</div>`}
+<div class="err" role="alert">${S.err}</div>
+<button class="btn" type="submit" ${S.busy?"disabled":""}>${S.busy?"Please wait…":S.reg?"Create account":"Log in"}</button></form>
+<p class="mute">${S.reg?"Already cooking with us?":"New here?"} <button type="button" data-a="reg" style="color:var(--pink);font-weight:700;text-decoration:underline">${S.reg?"Log in":"Register"}</button></p><p class="mute" style="font-size:13px">Need help? Email us at <a href="mailto:studentfuel19@gmail.com" style="color:var(--pink);font-weight:700">studentfuel19@gmail.com</a></p><p class="supnote" style="text-align:center">Please give your feedback or let us know the issue to rectify.</p></div>`}
+function homeV(){const ps=[];
+const hero=`<div class="hero"><div class="row">${logo(44)}<div><h2 style="font-size:24px">Hey ${S.user.name}!</h2><div class="mute">${S.prem?"Premium: unlimited recipes":`${Math.max(0,5-S.used)} of 5 free recipes left`}</div></div></div></div>`;
+const ban=S.prem?"":`<div class="banner"><span style="font-size:24px">👑</span><div class="sp"><b>Go Premium for ₹59</b><div class="mute">Unlimited recipes + nutrition chart</div></div><button class="btn sm" data-a="paywall">Upgrade</button></div>`;
+return`<h2 class="hd" style="margin-bottom:12px">Fresh from your cooks</h2>`+ban+composer()+mine()+(ps.length?ps.map(post).join(""):`<div class="card ok"><h3>Your feed is quiet</h3><p class="mute">Follow a few cooks to see their dishes here.</p><button class="btn sm" data-a="tab" data-v="people">Find cooks</button></div>`)}
+function composer(){return`<div class="card"><div class="row" style="margin-bottom:8px"><div class="av">😋</div><b>Share with your followers</b></div><textarea id="pt" maxlength="280" rows="3" placeholder="What did you cook today?" aria-label="Write a post">${esc(S.draft)}</textarea>${S.rec?`<button class="chip ${S.share?"on":""}" data-a="share" aria-pressed="${S.share}">🍽️ Attach my latest recipe</button>`:""}<div class="err" role="alert">${S.err}</div><button class="btn sm" data-a="post">Post</button></div>`}
+function mine(){return S.posts.map(p=>post({id:p.id,n:S.user.name,e:"😋",b:"You",mine:1,p:(p.text?esc(p.text):"")+(p.rec?`<div class="rp">🍽️ <b>${p.rec.title}</b><div class="mute">Made with ${p.rec.ing}</div></div>`:"")})).join("")}
+function tip(m){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=m;$("#app").appendChild(t);setTimeout(()=>t.remove(),2200)}
+function drawQR(){const q=$("#qr");if(!q||typeof QRCode=="undefined")return;q.innerHTML="";try{new QRCode(q,{text:payLink(),width:170,height:170,colorDark:"#1D1B3A",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+function post(p){const l=S.like.has(p.id),c=S.cm[p.id]||[];return`<div class="card"><div class="row"><div class="av">${p.e}</div><div><b>${p.n}</b><div class="mute">${p.b}</div></div></div><p>${p.p}</p>
+<div class="row"><button data-a="like" data-v="${p.id}" aria-pressed="${l}">${l?"❤️":"🤍"} ${l?1:0} Like</button><span class="sp"></span>${p.mine?`<button class="mute" data-a="delpost" data-v="${p.id}">Delete</button>`:""}</div>${c.map(x=>`<div class="cm"><b>${S.user.name}</b> ${esc(x)}</div>`).join("")}
+<div class="row" style="margin-top:8px"><input id="c${p.id}" placeholder="Write a comment" style="margin:0"><button class="btn sm" data-a="comment" data-v="${p.id}">Post</button></div></div>`}
+function cookV(){const ch=(k,v,on,pre)=>`<button class="chip ${on?"on":""}" data-a="${k}" data-v="${v}" aria-pressed="${on}">${pre} ${v}</button>`,sec=(h,t,b)=>`<section><div class="sh"><h3>${h}</h3><span>${t}</span></div>${b}</section>`;
+return`<section><h2 class="hd">What’s in your <span class="ul">kitchen${SQ}</span>?</h2><p class="mute" style="margin:10px 0 0">Add what you already have and tell us your mood. We will build the recipe around it.</p></section>`
++sec("Your mood","Pick one",Object.keys(MOOD).map(m=>`<button class="chip mood ${S.mood==m?"on":""}" data-a="mood" data-v="${m}" aria-pressed="${S.mood==m}">${MOOD[m][0]} ${m}</button>`).join(""))
++sec("Ingredients","Add a few",`<div class="row"><input id="ing" aria-label="Ingredient" placeholder="e.g. paneer, tomato, rice…" style="margin:0"><button class="add" data-a="addi" aria-label="Add ingredient">+</button></div><div style="margin-top:12px">${S.ing.map(i=>`<button class="chip on" data-a="deli" data-v="${i}" aria-label="Remove ${i}">${i} ✕</button>`).join("")}${SUG.filter(x=>!S.ing.includes(x)).map(x=>`<button class="chip q" data-a="qi" data-v="${x}">+ ${x.toLowerCase()}</button>`).join("")}</div>`)
++sec("Cooking mode","Pick one",`<div class="modes">${[["Easy","🥄","under 20 min"],["Medium","🍲","a little focus"],["Hard","🔥","worth the effort"]].map(([m,e,t])=>`<button class="mc ${S.mode==m?"on":""}" data-a="mode" data-v="${m}" aria-pressed="${S.mode==m}"><span class="e">${e}</span><b>${m}</b><small>${t}</small></button>`).join("")}</div>`)
++sec("Meal type","Pick any",TYPES.map(t=>ch("type",t,S.types.includes(t),TE[t])).join(""))
++sec("Cooking style","Pick one",STYLES.map(t=>ch("style",t,S.style==t,SE[t])).join(""))
++`<section><div class="err" role="alert" style="margin-top:14px">${S.err}</div><button class="btn" data-a="gen">✨ Generate my recipe</button><div class="mute" style="text-align:center;margin-top:8px">${S.prem?"Unlimited recipes":Math.max(0,5-S.used)+" free recipes left"}</div></section>${S.rec?recV():""}`}
+function recV(){const r=S.rec,n=nutrition(r);
+return`<div id="rec" class="card ${S.fresh?"pop":""}" style="margin-top:16px"><h2 style="font-size:26px">${r.title}</h2><div class="mute" style="font-size:13px;font-weight:700;margin:2px 0 6px">DON'T MIND THE TITLE NAME!!!🤷‍♂️🤦‍♀️😜</div><div style="font-weight:700">${MOOD[r.mood][0]} ${MOOD[r.mood][1]}</div><div class="mute">${r.mode} · ${r.time} min · ${r.types.join(", ")||"Any meal"} · ${r.style}</div>
+<h3 style="margin-top:12px;font-size:18px">Ingredients</h3><p>${r.ing.join(", ")}, oil, salt, spices</p><h3 style="font-size:18px">Method</h3>${r.steps.map((s,i)=>`<div class="step ${S.fresh?"in":""}" style="animation-delay:${.3+i*.09}s"><b>${i+1}</b><div>${s}</div></div>`).join("")}</div>
+<div class="card"><div class="row"><h3 style="font-size:20px">Nutrition per serving</h3><span class="sp"></span>${S.prem?"":"<span>🔒</span>"}</div>
+<div class="${S.prem?"":"lock"}" style="margin-top:10px">${Object.entries(n).map(([k,[v,u,mx]])=>`<div style="margin:8px 0"><div class="row"><b>${k}</b><span class="sp"></span>${v} ${u}</div><div class="bar"><span style="width:${Math.min(100,v/mx*100)}%"></span></div></div>`).join("")}</div>
+${S.prem?"":`<button class="btn" style="margin-top:12px" data-a="paywall">Unlock nutrition chart for ₹59</button>`}</div>`}
+function prow(p){return`<div class="card row"><div class="av">${esc(p.e)}</div><div class="sp"><b>${esc(p.n)}</b><div class="mute">@${esc(p.h)} · ${esc(p.b)}</div></div><button class="btn sm ${S.fol.has(p.id)?"sec":""}" data-a="fol" data-v="${esc(p.id)}">${S.fol.has(p.id)?"Following":"Follow"}</button></div>`}
+function plist(){if(!S.peopleLoaded)return`<div class="card ok"><p class="mute">Loading registered cooks…</p></div>`;const q=S.q.trim().toLowerCase().replace(/^@/,""),r=S.people.filter(p=>!q||[p.n,p.h,p.b].join(" ").toLowerCase().includes(q));
+return r.length?r.map(prow).join(""):`<div class="card ok"><h3>${q?"No cook found":"No other registered cooks yet"}</h3><p class="mute">${q?"Check the spelling or try their username. You can also invite them to MoodieFoodie.":"Invite a friend to join MoodieFoodie so you can follow them here."}</p><button class="btn sm" data-a="invite">Invite a friend</button></div>`}
+function peopleV(){return`<h2 class="hd" style="margin-bottom:12px">Find cooks</h2><input id="ps" type="search" aria-label="Search cooks" placeholder="Search by name or @username" value="${S.q.replace(/"/g,"&quot;")}" autocomplete="off"><div class="mute" style="margin:-2px 0 12px">${S.q?"Search results":"Suggested for you"}</div><div id="plist">${plist()}</div>`}
+function meV(){return`<div class="card ok">${logo(72)}<h2>${S.user.name}</h2><div class="mute">${S.user.id}</div><p><b>${S.prem?"👑 Premium member"+(S.until?" until "+new Date(S.until).toLocaleDateString("en-IN"):""):"Free plan"}</b><br><span class="mute">${S.fol.size} following · ${S.used} recipes cooked up</span></p>
+${S.prem?"":S.pend?`<p class="mute">Payment submitted (UTR ${S.pend.utr}). Premium activates once it is confirmed.</p>`:`<button class="btn" data-a="paywall">Go Premium for ₹59</button>`}${S.prem?"":`<p class="mute" style="font-size:12px;font-weight:700;margin:10px 0 0">AFTER PAYMENT COPY THE UTR NUMBER FOR FUTURE USE</p>`}<button class="btn sec" style="margin-top:10px" data-a="help">💬 Customer support</button><p class="supnote">Please give your feedback or let us know the issue to rectify.</p><button class="btn sec" style="margin-top:10px" data-a="chpw">🔑 Change password</button><button class="btn sec" style="margin-top:10px" data-a="out">Log out</button></div>`}
+const SUP="studentfuel19@gmail.com";
+function helpLinks(){const h=S.help,body=h.m.trim()+"\n\n--\nAccount: "+(S.user?S.user.id:"")+"\nName: "+(S.user?S.user.name:"")+"\nPlan: "+(S.prem?"Premium":"Free"),sub="MoodieFoodie support: "+h.t;
+return{gmail:"https://mail.google.com/mail/?view=cm&fs=1&to="+SUP+"&su="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body),mailto:"mailto:"+SUP+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body)}}
+function helpV(){const h=S.help;return`<div class="ov" data-a="close"><div class="sheet" data-stop role="dialog" aria-label="Customer support"><div style="text-align:center">${logo(56)}<h2 style="font-size:26px;margin-top:6px">Customer support</h2></div>
+<p class="supnote" style="text-align:center">Please give your feedback or let us know the issue to rectify.</p>
+<label class="l" for="ht">What is this about?</label><select id="ht" class="sup" data-chg="ht">${["Issue","Feedback","Payment problem","Login problem","Other"].map(x=>`<option ${h.t==x?"selected":""}>${x}</option>`).join("")}</select>
+<label class="l" for="hm">Your message</label><textarea id="hm" class="sup" placeholder="Describe the issue or share your feedback…" maxlength="1500">${esc(h.m)}</textarea>
+<div class="err" role="alert">${S.err}</div>
+<button class="btn" data-a="hgmail">Send via Gmail</button><button class="btn sec" style="margin-top:8px" data-a="hmail">Open in my email app</button>
+<p class="mute" style="text-align:center;font-size:13px;margin:10px 0 0">Or write to us directly at <b>${SUP}</b> <button class="mute" style="text-decoration:underline;font-weight:700" data-a="hcopy">Copy</button></p>
+<button class="mute" style="display:block;margin:10px auto 0" data-a="close">Close</button></div></div>`}
+function chpwV(){return`<div class="ov" data-a="close"><div class="sheet" data-stop role="dialog" aria-label="Change password"><h2 style="font-size:24px;margin-bottom:10px">Change password</h2><input id="cp0" type="password" placeholder="Current password" autocomplete="current-password"><input id="cp1" type="password" placeholder="New password (min 6 characters)" autocomplete="new-password"><input id="cp2" type="password" placeholder="Repeat new password" autocomplete="new-password"><div class="err" role="alert">${S.err}</div><button class="btn" data-a="chpwgo">Save new password</button><button class="mute" style="display:block;margin:10px auto 0" data-a="close">Cancel</button></div></div>`}
+function modalV(){if(S.modal=="chpw")return chpwV();if(S.modal=="help")return helpV();if(S.modal=="pay")return payV();
+return`<div class="ov" data-a="close"><div class="sheet" data-stop role="dialog" aria-label="Premium"><div style="text-align:center">${logo(64)}<h2 style="font-size:28px;margin-top:6px">${S.modal=="limit"?"You have used your 5 free recipes":"Cook without limits"}</h2><div class="mute">Upgrade to MoodieFoodie Premium</div><div class="price">₹59<span class="mute" style="font-size:15px"> / month</span></div></div>
+${[["♾️","Unlimited recipe generations"],["📊","Nutrition chart for every recipe"],["👥","Keep following and chatting with cooks"],["⚡","Priority for new styles and features"]].map(([i,t])=>`<div class="perk"><i>${i}</i><div><b>${t}</b></div></div>`).join("")}
+<button class="btn cta" style="margin-top:14px;font-size:18px;padding:15px" data-a="topay">Get Premium for ₹59</button><p class="mute" style="font-size:12px;font-weight:700;text-align:center;margin:10px 0 0">AFTER PAYMENT COPY THE UTR NUMBER FOR FUTURE USE</p>
+<button class="mute" style="display:block;margin:12px auto 0" data-a="close">Maybe later</button></div></div>`}
+async function verifyUtr(utr){
+if(!PAY.verifyUrl)return{status:"pending"};/* no server configured: never auto-grant Premium */
+try{const res=await fetch(PAY.verifyUrl,{method:"POST",headers:authH(),body:JSON.stringify({utr,order:S.pay.order,amount:PAY.amount,startedAt:S.pay.t0})});
+if(res.status==401){forceOut();return{status:"bad",msg:"Please log in again."}}
+const d=await res.json();
+if(d.verified)return{status:"ok",until:d.until};
+if(d.pending)return{status:"pending"};
+return{status:"bad",msg:d.reason||"This UTR does not match a payment made for this order."}}
+catch(e){return{status:"bad",msg:"Could not reach the verification service. Please try again."}}}
+function payV(){const P=S.pay,live=!!PAY.upiId,apps=["GPay","PhonePe","Paytm","BHIM","Other UPI"];
+const shell=b=>`<div class="ov" data-a="close"><div class="sheet" role="dialog" aria-label="Payment">${b}</div></div>`;
+if(P.st=="done")return shell(`<div class="ok"><div style="font-size:54px">🎉</div><h2>You are Premium!</h2><p class="mute">Unlimited recipes and nutrition charts are now unlocked.</p><button class="btn" data-a="close">Start cooking</button></div>`);
+if(P.st=="pending")return shell(`<div class="ok"><div style="font-size:54px">⏳</div><h2>Payment submitted</h2><p class="mute">Premium will switch on as soon as we confirm your payment of ₹${PAY.amount}.</p><button class="btn" data-a="close">Okay</button></div>`);
+const sum=`<h2 style="font-size:26px">Pay with UPI</h2><div class="card row" style="margin-top:10px"><div class="sp"><b>MoodieFoodie Premium</b><div class="mute">30 days · paid to ${PAY.upiId?PAY.payee+" · "+PAY.upiId:"MoodieFoodie"}</div></div><b style="font-size:20px">₹${PAY.amount}</b></div>`;
+if(PAY.rzp)return shell(`${sum}<p class="mute">Pay securely with UPI, card or net banking. Premium unlocks automatically once the payment is confirmed.</p><div class="err" role="alert">${S.err}</div><button class="btn cta" data-a="rzp">${P.busy?"Opening payment...":"Pay ₹"+PAY.amount}</button>`);
+if(live&&P.st=="confirm")return shell(`${sum}<p>Complete the payment in your UPI app. Then enter the 12-digit UTR (reference number) shown there.</p><input id="utr" inputmode="numeric" maxlength="12" placeholder="12-digit UTR number" autocomplete="off"><div class="err" role="alert">${S.err}</div><button class="btn" data-a="utr">${P.busy?"Verifying...":"Submit payment reference"}</button>`);
+if(live)return shell(`${sum}<div class="ok" style="padding:0"><div id="qr" class="qr" aria-label="UPI QR code"></div><p class="mute" style="margin:6px 0 10px">Scan with any UPI app, or tap the button below on your phone.</p></div><a class="btn" data-a="payopen" href="${payLink()}" target="_top">Pay ₹${PAY.amount} with UPI app</a><div class="row" style="margin-top:10px"><button class="btn sec sm sp" data-a="copyupi">Copy UPI ID</button><button class="btn sec sm sp" data-a="paid">I have paid</button></div>`);
+return shell(`${sum}<label class="l">Choose your UPI app</label>${apps.map(x=>`<button class="chip ${P.app==x?"on":""}" data-a="papp" data-v="${x}">${x}</button>`).join("")}<label class="l" for="upi">Your UPI ID</label><input id="upi" placeholder="name@okhdfcbank" autocapitalize="off" autocomplete="off"><div class="err" role="alert">${S.err}</div><button class="btn" data-a="pay" ${P.st=="wait"?"disabled":""}>${P.st=="wait"?"Waiting for approval in "+P.app+"…":"Pay ₹"+PAY.amount}</button><p class="mute" style="text-align:center;margin-bottom:0">Demo mode: no real money is charged. Add your UPI ID in the PAY setup to take real payments.</p>`)}
+function upd(f){f();render()}
+function grab(){["nm","id","pw"].forEach(k=>{const e=$("#"+k);if(e&&e.closest("form"))S.f[k]=e.value})}
+function authErr(m,raw){S.err=raw?esc(m):m;S.busy=false;render()}
+function ensureAcct(u){if(!accts()[u.key])putAcct({id:u.key,name:esc(u.name),disp:esc(u.disp),prem:false,used:0,fol:[]})}
+function applySub(u){S.prem=!!u.prem;S.until=u.until||0}
+function applyServer(u){if(!S.user)return;S.user.name=esc(u.name);S.user.id=esc(u.disp);applySub(u);S.used=Math.max(S.used||0,u.used||0);if(Array.isArray(u.fol))S.fol=new Set(u.fol.filter(isRegId))}
+function forceOut(){if(!S.user&&!TOK)return;clrSess();TOK="";S.draft="";S.share=false;S.user=null;S.people=[];S.peopleLoaded=false;S.fol=new Set();S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q="";S.err="Your session ended. Please log in again.";render()}
+function logoutSrv(){try{if(TOK)fetch(API_BASE+"/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+TOK}}).catch(()=>{})}catch(e){}TOK=""}
+const authH=()=>({"Content-Type":"application/json",Authorization:"Bearer "+TOK});
+let _sy=null;
+function syncSoon(){if(!TOK||!S.user)return;clearTimeout(_sy);_sy=setTimeout(syncNow,1500)}
+async function syncNow(){if(!TOK||!S.user)return;try{const r=await fetch(API_BASE+"/me/sync",{method:"POST",headers:authH(),body:JSON.stringify({used:S.used,fol:[...S.fol]})});if(r.status==401)forceOut()}catch(e){}}
+async function loadPeople(){if(!TOK)return;try{const r=await fetch(API_BASE+"/people",{headers:{Authorization:"Bearer "+TOK}});if(r.status==401){forceOut();return}const d=await r.json();if(d&&d.ok){S.people=Array.isArray(d.items)?d.items:[];S.peopleLoaded=true;if(S.tab=="people")render()}}catch(e){S.peopleLoaded=true;if(S.tab=="people")render()}}
+async function bootMe(){if(!TOK)return;try{const r=await fetch(API_BASE+"/me",{headers:{Authorization:"Bearer "+TOK}});if(r.status==401){clrSess();TOK="";S.user=null;return}const d=await r.json();if(d&&d.ok){if(!S.user){ensureAcct(d.user);loadAcct(d.user.key)}applyServer(d.user);save();loadPeople()}}catch(e){/* offline: keep the saved copy */}}
+function enter(r){const key=r.user.key,pw=S.f.pw,id=S.f.id;ensureAcct(r.user);loadAcct(key);applyServer(r.user);TOK=r.token;S.tab="cook";S.rec=null;S.ing=[];S.types=[];S.q="";LT=null;S.modal=S.prem?null:"promo";S.busy=false;S.err="";setSess(key,S.rem,TOK);save();
+try{if(S.rem&&pw&&window.PasswordCredential)navigator.credentials.store(new PasswordCredential({id,password:pw,name:S.user.name})).catch(()=>{})}catch(e){}
+S.f.pw="";render();ping();loadPeople()}
+async function apiJ(path,body){const r=await fetch(API_BASE+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}d.status=r.status;return d}
+const unesc=t=>String(t||"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&");
+async function doAuth(){if(S.busy)return;grab();S.rem=!!($("#rem")||{}).checked;
+const ph=S.by=="phone",nm=S.reg?S.f.nm.trim():"";let id=S.f.id.trim();const pw=S.f.pw;
+if(ph)id=id.replace(/[\s\-()]/g,"").replace(/^(\+?91|0)(?=\d{10}$)/,"");
+if(S.reg&&!nm)return authErr("Enter your name.");
+if(!ph&&!/^\S+@\S+\.\S+$/.test(id))return authErr("Enter a valid email address.");
+if(ph&&!/^[6-9]\d{9}$/.test(id))return authErr("Enter a valid 10-digit Indian mobile number.");
+if(pw.length<6)return authErr("Password needs at least 6 characters.");
+S.f.id=id;S.busy=true;S.err="";render();
+try{const key=(ph?"p":"e")+id.toLowerCase();let r;
+if(S.reg)r=await apiJ("/auth/register",{name:nm,by:S.by,id,password:pw,remember:S.rem});
+else{r=await apiJ("/auth/login",{by:S.by,id,password:pw,remember:S.rem});
+/* Account made on this phone before accounts moved to the server: prove the password locally, then create it on the server (keeps recipes used + follows). */
+if(r.code=="no_account"){const a=accts()[key];
+if(a&&a.h){if(a.h===await sha(pw)||a.h===shaOld(pw)){r=await apiJ("/auth/register",{name:unesc(a.name),by:S.by,id,password:pw,remember:S.rem,migrate:{used:a.used||0,fol:(a.fol||[]).filter(isRegId)}});if(r.ok){delete a.h;putAcct(a)}}else r={ok:false,error:"Wrong password. Please try again."}}}}
+if(!r.ok)return authErr(r.error||"Something went wrong. Please try again.");
+if(S.reg)Snd.done();
+enter(r)}catch(e){authErr("Cannot reach the server. Check your internet connection and try again.")}}
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target.getAttribute("id");if(f=="authf")doAuth()});
+document.addEventListener("change",e=>{if(e.target.id=="rem")S.rem=e.target.checked;if(e.target.id=="ht")S.help.t=e.target.value});
+
+document.addEventListener("click",e=>{
+const el=e.target.closest("[data-a]");if(!el)return;
+if(el.classList.contains("ov")&&e.target!==el)return;
+Snd.unlock();const a=el.dataset.a,v=el.dataset.v;
+if(a=="snd"){Snd.toggle();syncSnd();return}
+grab();S.err="";S.fresh=false;
+const A={
+by:()=>{S.by=v;S.f.id=""},reg:()=>{S.reg=!S.reg;S.f.pw="";},
+tab:()=>{S.tab=v;if(v=="people")loadPeople()},
+like:()=>S.like.has(+v)?S.like.delete(+v):S.like.add(+v),
+comment:()=>{const t=$("#c"+v).value.trim();if(t)(S.cm[v]=S.cm[v]||[]).push(t)},
+fol:()=>{S.fol.has(v)?S.fol.delete(v):S.fol.add(v);save()},
+post:()=>{const t=($("#pt").value||"").trim();if(!t&&!(S.share&&S.rec))return S.err="Write something or attach a recipe.";S.posts.unshift({id:Date.now(),text:t,rec:S.share&&S.rec?{title:S.rec.title,ing:S.rec.ing.join(", ")}:null});S.draft="";S.share=false;save();setTimeout(()=>tip("Posted!"),30)},share:()=>S.share=!S.share,delpost:()=>{S.posts=S.posts.filter(p=>p.id!=v);save()},copyupi:()=>{try{navigator.clipboard.writeText(PAY.upiId)}catch(e){}setTimeout(()=>tip("UPI ID copied"),30)},rzp:()=>{if(S.pay.busy)return;S.pay.busy=true;const fail=m=>{S.pay.busy=false;S.err=m;render()},J=b=>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+fetch(PAY.api+"/create-order",J({user:S.user.key})).then(r=>r.json()).then(o=>{if(!o.orderId)return fail(o.error||"Could not start payment.");
+const go=()=>{const z=new Razorpay({key:o.keyId,amount:o.amount,currency:"INR",name:"MoodieFoodie",description:"Premium, 30 days",order_id:o.orderId,
+handler:r=>fetch(PAY.api+"/verify-payment",J({...r,user:S.user.key})).then(x=>x.json()).then(d=>{S.pay.busy=false;if(d.verified){S.prem=true;S.until=d.until;S.pend=null;S.pay.st="done";save();render();setTimeout(burst,60)}else fail(d.error||"Payment could not be verified.")}).catch(()=>fail("Could not confirm the payment. If money was deducted, please contact support.")),
+modal:{ondismiss:()=>{S.pay.busy=false;render()}},theme:{color:"#f59e0b"}});
+z.on("payment.failed",e=>fail((e.error&&e.error.description)||"Payment failed."));z.open()};
+if(window.Razorpay)go();else{const sc=document.createElement("script");sc.src="https://checkout.razorpay.com/v1/checkout.js";sc.onload=go;sc.onerror=()=>fail("Could not load the payment window.");document.head.appendChild(sc)}}).catch(()=>fail("Cannot reach the payment server."))},paid:()=>{S.pay.st="confirm"},invite:()=>{const t="Join me on MoodieFoodie and cook to your mood!",u=location.href;const cp=()=>{try{navigator.clipboard.writeText(t+" "+u)}catch(e){}};try{navigator.share?navigator.share({title:"MoodieFoodie",text:t,url:u}).catch(cp):cp()}catch(e){cp()}},mode:()=>S.mode=v,mood:()=>S.mood=v,style:()=>S.style=v,
+type:()=>{S.types.includes(v)?S.types=S.types.filter(x=>x!=v):S.types.push(v)},
+addi:()=>{const c=cap($("#ing").value.replace(/[<>"&'`]/g,"").trim());if(c&&!S.ing.includes(c))S.ing.push(c)},
+qi:()=>S.ing.push(v),deli:()=>S.ing=S.ing.filter(x=>x!=v),
+gen:()=>{if(!S.ing.length)return S.err="Add at least one ingredient.";
+if(!S.prem&&S.used>=5)return S.modal="limit";
+if(S.cook)return;S.cook=true;Snd.cook();setTimeout(()=>{S.cook=false;Snd.stop();S.rec=gen();S.used++;S.fresh=true;save();render();finish()},reduce()?300:2600)},
+paywall:()=>S.modal="promo",topay:()=>{S.modal="pay";S.pay.st="form";S.pay.order="MF"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();S.pay.t0=Date.now();S.pay.busy=false},
+close:()=>S.modal=null,chpw:()=>{S.modal="chpw"},chpwgo:()=>{const a=$("#cp0").value,b=$("#cp1").value,c=$("#cp2").value;if(!a)return S.err="Enter your current password.";if(b.length<6)return S.err="New password needs at least 6 characters.";if(b!==c)return S.err="The new passwords do not match.";
+fetch(API_BASE+"/auth/change-password",{method:"POST",headers:authH(),body:JSON.stringify({current:a,next:b})}).then(r=>r.json().then(d=>({s:r.status,d}))).then(({s:st,d})=>{if(st==401&&d.code=="auth"){forceOut();return}if(d.ok){S.modal=null;render();tip("Password changed")}else{S.err=d.error||"Could not change the password.";render()}}).catch(()=>{S.err="Cannot reach the server.";render()})},help:()=>{S.modal="help"},
+hgmail:()=>{if(S.help.m.trim().length<10){S.err="Please describe your issue or feedback (at least 10 characters).";return}window.open(helpLinks().gmail,"_blank","noopener");tip("Gmail opened. Press Send there to deliver it.")},
+hmail:()=>{if(S.help.m.trim().length<10){S.err="Please describe your issue or feedback (at least 10 characters).";return}location.href=helpLinks().mailto},
+hcopy:()=>{try{navigator.clipboard.writeText(SUP);tip("Email address copied")}catch(e){tip(SUP)}},papp:()=>S.pay.app=v,payopen:()=>{S.pay.st="confirm"},utr:()=>{if(S.pay.busy)return;const u=$("#utr").value.trim();if(!/^\d{12}$/.test(u))return S.err="Enter the 12-digit UTR from your UPI app.";if(!S.pay.order||!S.pay.t0)return S.err="Payment session expired. Please start the payment again.";let us=[];try{us=JSON.parse(localStorage.getItem("mf2:utr")||"[]")}catch(e){}if(us.includes(u))return S.err="This reference number was already used.";
+S.pay.busy=true;S.err="Verifying your payment...";
+verifyUtr(u).then(r=>{S.pay.busy=false;S.err="";
+if(r.status=="ok"){us.push(u);try{localStorage.setItem("mf2:utr",JSON.stringify(us))}catch(e){}S.pend=null;S.prem=true;S.until=r.until||Date.now()+30*864e5;S.pay.st="done";save();render();setTimeout(burst,60)}
+else if(r.status=="pending"){us.push(u);try{localStorage.setItem("mf2:utr",JSON.stringify(us))}catch(e){}S.pend={utr:u,order:S.pay.order,at:Date.now()};S.pay.st="pending";save();render()}
+else{S.err=r.msg||"We could not verify this payment.";render()}})},
+pay:()=>{const u=$("#upi").value.trim();if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(u))return S.err="Enter a valid UPI ID, like name@okhdfcbank.";
+S.pay.st="wait";setTimeout(()=>{S.prem=true;S.until=Date.now()+30*864e5;S.pay.st="done";save();render();burst()},1800)},
+out:()=>{logoutSrv();S.draft="";S.share=false;clrSess();S.f.pw="";Snd.stop();S.user=null;S.people=[];S.peopleLoaded=false;S.fol=new Set();S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q="";ping()}};
+if(A[a]){const r=A[a]();if(a=="gen"||a=="addi"||a=="qi"||a=="deli"||true)render();
+if(a=="addi")$("#ing")&&$("#ing").focus();
+}});
+document.addEventListener("input",e=>{if(e.target.id=="hm")S.help.m=e.target.value;if(e.target.id=="pt")S.draft=e.target.value;if(e.target.id=="ps"){S.q=e.target.value;const l=$("#plist");if(l)l.innerHTML=plist()}});
+document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="ing"){e.preventDefault();const c=cap(e.target.value.replace(/[<>"&'`]/g,"").trim());if(c&&!S.ing.includes(c))S.ing.push(c);render();$("#ing").focus()}});
+/* Poll the server: activate Premium once the admin approves the pending payment */
+async function checkPay(){if(!PAY.verifyUrl||!S.user||S.prem||!TOK)return;
+try{const r=await fetch(PAY.verifyUrl.replace(/\/verify$/,"/status"),{headers:{Authorization:"Bearer "+TOK}});if(r.status==401){forceOut();return}const d=await r.json();
+if(d.status=="approved"){S.prem=true;S.until=d.until||Date.now()+30*864e5;S.pend=null;save();render();setTimeout(burst,60);tip("Payment confirmed. You are Premium!")}
+else if(d.status=="rejected"&&S.pend){S.pend=null;save();render();tip("Payment could not be confirmed. Please try again.")}}catch(e){}}
+setInterval(checkPay,15000);setTimeout(checkPay,1500);
+/* Usage reporting for the admin page: anonymous device id + heartbeat. Also receives Premium approvals/revocations. */
+const DEV=(()=>{try{let d=localStorage.getItem("mf2:dev");if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));localStorage.setItem("mf2:dev",d)}return d}catch(e){return"tmp"+Math.random().toString(36).slice(2,12)}})();
+const standalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+async function ping(inst){try{const r=await fetch(PAY.api+"/track/ping",{method:"POST",headers:TOK?authH():{"Content-Type":"application/json"},body:JSON.stringify({dev:DEV,standalone:standalone(),installed:!!inst})});if(r.status==401&&TOK){forceOut();return}const d=await r.json(),b=d.sub;if(!b||!S.user)return;
+if(b.status=="approved"&&S.prem&&b.until&&b.until!=S.until){S.until=b.until;save()}
+if(b.status=="approved"&&!S.prem){S.prem=true;S.until=b.until||Date.now()+30*864e5;S.pend=null;save();render();setTimeout(burst,60);tip("Payment confirmed. You are Premium!")}
+else if(b.status=="revoked"&&S.prem){S.prem=false;S.until=0;save();render()}}catch(e){}}
+window.addEventListener("appinstalled",()=>ping(true));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")ping()});
+setInterval(()=>{if(document.visibilityState=="visible")ping()},30000);setTimeout(ping,800);
+render();
+(function(){const t=new Promise(r=>setTimeout(r,reduce()?300:2300)),m=Promise.race([bootMe(),new Promise(r=>setTimeout(r,6000))]);Promise.all([t,m]).then(()=>{S.splash=false;render();if(S.user)ping()})})();
+</script></body></html>
