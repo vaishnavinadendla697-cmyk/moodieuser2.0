@@ -86,7 +86,45 @@ textarea.sup{min-height:110px;resize:vertical}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E5383B"/><stop offset="1" stop-color="#FFB020"/></linearGradient>
-<symbol id="logo" viewBox="0 0 100 100"><g stroke="#8A8A92" stroke-width="5" stroke-linecap="round" fill="none"><path d="M24 16L72 88"/><path d="M76 20L28 88"/><path d="M17 12L19 24M24 14L25 26M31 18L30 28" stroke-width="3"/></g><ellipse cx="80" cy="15" rx="7" ry="9" fill="#8A8A92" transform="rotate(25 80 15)"/><circle cx="50" cy="53" r="33" fill="#FFF6E0" stroke="#2A1A12" stroke-width="3"/><circle cx="50" cy="53" r="26" fill="none" stroke="#E8D7B8" stroke-width="2"/><ellipse cx="39" cy="46" rx="9" ry="8" fill="#fff" stroke="#2A1A12" stroke-width="2"/><ellipse cx="61" cy="46" rx="9" ry="8" fill="#fff" stroke="#2A1A12" stroke-width="2"/><circle cx="39" cy="46" r="4.3" fill="#F28C1B"/><circle cx="61" cy="46" r="4.3" fill="#F28C1B"/><path d="M37 62Q50 75 63 62" stroke="#D4301C" stroke-width="4.5" fill="none" stroke-linecap="round"/></symbol></defs></svg>
+<linearGradient id="mf-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FAD4C8"/><stop offset="50%" stop-color="#FDE9D2"/><stop offset="100%" stop-color="#FAF3C8"/></linearGradient>
+<symbol id="logo" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="48" fill="url(#mf-bg)" stroke="#FFF7EE" stroke-width="2"/>
+  <ellipse cx="50" cy="79" rx="18" ry="3.2" fill="#E8CCA8"/>
+  <g stroke="#3A261D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#C4CBD2">
+    <path d="M29 33L36 44L39 42L32 31Z"/>
+    <path d="M22 23C20 26 23 31 27 33L33 30C34 26 31 21 28 19L26 25L24 20L22 25Z"/>
+  </g>
+  <g stroke="#3A261D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#C4CBD2">
+    <path d="M71 33L64 44L61 42L68 31Z"/>
+    <ellipse cx="73" cy="24" rx="6" ry="8.5" transform="rotate(32 73 24)"/>
+  </g>
+  <circle cx="50" cy="54" r="24" fill="#FCF6E8" stroke="#3A261D" stroke-width="2.6"/>
+  <path d="M28 57A22 22 0 0 0 72 57A23 20 0 0 1 28 57Z" fill="#EFE2C8"/>
+  <ellipse cx="38" cy="40" rx="5" ry="2.2" transform="rotate(-32 38 40)" fill="#FFFFFF"/>
+  <path d="M36 43Q40 40.5 44 43" stroke="#3A261D" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M56 43Q60 40.5 64 43" stroke="#3A261D" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="40" cy="50" r="4.6" fill="#3A261D"/>
+  <circle cx="38.6" cy="48.5" r="1.6" fill="#FFFFFF"/>
+  <circle cx="60" cy="50" r="4.6" fill="#3A261D"/>
+  <circle cx="58.6" cy="48.5" r="1.6" fill="#FFFFFF"/>
+  <ellipse cx="34" cy="57" rx="4" ry="2.2" fill="#F4A49B" opacity="0.85"/>
+  <ellipse cx="66" cy="57" rx="4" ry="2.2" fill="#F4A49B" opacity="0.85"/>
+  <path d="M42.5 58.5Q50 60.5 57.5 58.5Q57.5 68 50 68Q42.5 68 42.5 58.5Z" fill="#5A2A24" stroke="#3A261D" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M45 64.5Q50 62 55 64.5Q53 67.5 50 67.5Q47 67.5 45 64.5Z" fill="#E86A60"/>
+  <g transform="translate(80,38)">
+    <circle cx="0" cy="0" r="3.6" fill="#E85A60" stroke="#3A261D" stroke-width="1.2"/>
+    <path d="M-2 -3L0 -5L2 -3M0 -3L0 -6" stroke="#3B8C4A" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+  </g>
+  <g transform="translate(22,71) rotate(-25)">
+    <path d="M-5 -1Q0 3 6 -1Q2 5 -5 1Z" fill="#E6392E" stroke="#3A261D" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M-5 0L-7 -2" stroke="#3B8C4A" stroke-width="1.4" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(78,72)">
+    <circle cx="0" cy="0" r="3.4" fill="#E24A72" stroke="#3A261D" stroke-width="1.2"/>
+    <path d="M-2 -3L0 -5L2 -3" stroke="#3B8C4A" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+  </g>
+  <text x="50" y="92" text-anchor="middle" font-family="Bricolage Grotesque,system-ui,sans-serif" font-weight="800" font-size="11.5" letter-spacing="-0.3"><tspan fill="#1D1B3A">Moodie</tspan><tspan fill="#E85D00">Foodie</tspan></text>
+</symbol></defs></svg>
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -118,9 +156,6 @@ return clean(`${S.style} ${(f[i]||f[2]).replace("{m}",m)}`)}
 const DISH={Healthy:"Light Bowl",Breakfast:"Morning Plate",Lunch:"Lunch Special",Snack:"Crispy Bites",Dinner:"Night Curry"};
 const SUG=["Onion","Tomato","Potato","Paneer","Rice","Egg","Chicken","Spinach","Capsicum","Curd"];
 let S={user:null,reg:false,by:"email",f:{nm:"",id:"",pw:""},help:{t:"Issue",m:""},rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set(),people:[],peopleLoaded:false,like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
-/* PAYMENT SETUP: money goes to this UPI ID (linked to the owner's bank account). Never put account numbers, PINs or secrets in this file. */
-/* SERVER ADDRESS: when this page is opened from the server (https://your-site/), it talks to that same server automatically.
-   Only if you host this page somewhere else, put the server address here, e.g. "https://moodiefoodie.onrender.com" */
 const SERVER_URL="";
 const API_BASE=(SERVER_URL||(/^https?:/.test(location.protocol)?location.origin:"http://localhost:3000")).replace(/\/$/,"");
 const PAY={upiId:"vaishnavin3755@nyes",payee:"VAISHNAVI N",amount:59,trustUtr:false,verifyUrl:API_BASE+"/verify",api:API_BASE,rzp:false};
@@ -135,7 +170,7 @@ for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24
 let[a,c,d,e,f,g,hh,j]=H;for(let i=0;i<64;i++){const t1=(j+(r(f,6)^r(f,11)^r(f,25))+((f&g)^(~f&hh))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&c)^(a&d)^(c&d)))|0;j=hh;hh=g;g=f;f=(e+t1)|0;e=d;d=c;c=a;a=(t1+t2)|0}
 [a,c,d,e,f,g,hh,j].forEach((v,i)=>H[i]=(H[i]+v)|0)}return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
 function sha(t){const m="mf:"+t;try{return crypto.subtle.digest("SHA-256",new TextEncoder().encode(m)).then(b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""))}catch(e){return Promise.resolve(sha256js(m))}}
-const shaOld=t=>{try{return btoa(unescape(encodeURIComponent("mf:"+t)))}catch(e){return""}};/* hash format used by older builds on plain http */
+const shaOld=t=>{try{return btoa(unescape(encodeURIComponent("mf:"+t)))}catch(e){return""}};
 function loadAcct(k){const a=accts()[k];if(!a)return false;S.user={name:a.name,id:a.disp,key:k};S.until=a.until||0;S.prem=!!a.prem&&(!a.until||a.until>Date.now());S.posts=a.posts||[];S.used=a.used||0;S.fol=new Set((a.fol||[]).filter(isRegId));S.pend=a.pend||null;return true}
 function save(){if(!S.user)return;const o=accts()[S.user.key]||{};putAcct({...o,id:S.user.key,name:S.user.name,disp:S.user.id,prem:S.prem,used:S.used,fol:[...S.fol],pend:S.pend||null,until:S.until||0,posts:S.posts});syncSoon();}
 const LK="mf2:last";
@@ -216,11 +251,12 @@ function authV(){const ph=S.by=="phone",v=x=>esc(S.f[x]||"").replace(/`/g,"&#96;
 <form id="authf" class="f card" novalidate>${S.reg?`<input id="nm" name="name" placeholder="Your name" autocomplete="name" value="${v("nm")}">`:""}
 <input id="id" name="username" ${ph?'type="tel" inputmode="numeric" placeholder="10-digit mobile number"':'type="email" placeholder="Email address"'} autocomplete="username" value="${v("id")}">
 <input id="pw" name="password" type="password" placeholder="Password (min 6 characters)" autocomplete="${S.reg?"new-password":"current-password"}" value="${v("pw")}">
+<p class="mute" style="font-size:13px;margin:-2px 0 10px">Send an email for temporary login password😊.</p>
 <label class="rm"><input type="checkbox" id="rem" ${S.rem?"checked":""}> Keep me logged in on this device</label>
 ${STORE_OK?"":`<div class="err" role="alert">Your browser is blocking site storage (private mode?), so accounts cannot be saved. Turn that off and reload.</div>`}
 <div class="err" role="alert">${S.err}</div>
 <button class="btn" type="submit" ${S.busy?"disabled":""}>${S.busy?"Please wait…":S.reg?"Create account":"Log in"}</button></form>
-<p class="mute">${S.reg?"Already cooking with us?":"New here?"} <button type="button" data-a="reg" style="color:var(--pink);font-weight:700;text-decoration:underline">${S.reg?"Log in":"Register"}</button></p><p class="mute" style="font-size:13px">Need help? Email us at <a href="mailto:studentfuel19@gmail.com" style="color:var(--pink);font-weight:700">studentfuel19@gmail.com</a></p><p class="supnote" style="text-align:center">Please give your feedback or let us know the issue to rectify.</p></div>`}
+<p class="mute">${S.reg?"Already cooking with us?":"New here?"} <button type="button" data-a="reg" style="color:var(--pink);font-weight:700;text-decoration:underline">${S.reg?"Log in":"Register"}</button></p><p class="mute" style="font-size:13px">Need help? Email us at <a href="mailto:moodiefoodie101226@gmail.com" style="color:var(--pink);font-weight:700">moodiefoodie101226@gmail.com</a></p><p class="supnote" style="text-align:center">Please give your feedback or let us know the issue to rectify.</p></div>`}
 function homeV(){const ps=[];
 const hero=`<div class="hero"><div class="row">${logo(44)}<div><h2 style="font-size:24px">Hey ${S.user.name}!</h2><div class="mute">${S.prem?"Premium: unlimited recipes":`${Math.max(0,5-S.used)} of 5 free recipes left`}</div></div></div></div>`;
 const ban=S.prem?"":`<div class="banner"><span style="font-size:24px">👑</span><div class="sp"><b>Go Premium for ₹59</b><div class="mute">Unlimited recipes + nutrition chart</div></div><button class="btn sm" data-a="paywall">Upgrade</button></div>`;
@@ -252,7 +288,7 @@ return r.length?r.map(prow).join(""):`<div class="card ok"><h3>${q?"No cook foun
 function peopleV(){return`<h2 class="hd" style="margin-bottom:12px">Find cooks</h2><input id="ps" type="search" aria-label="Search cooks" placeholder="Search by name or @username" value="${S.q.replace(/"/g,"&quot;")}" autocomplete="off"><div class="mute" style="margin:-2px 0 12px">${S.q?"Search results":"Suggested for you"}</div><div id="plist">${plist()}</div>`}
 function meV(){return`<div class="card ok">${logo(72)}<h2>${S.user.name}</h2><div class="mute">${S.user.id}</div><p><b>${S.prem?"👑 Premium member"+(S.until?" until "+new Date(S.until).toLocaleDateString("en-IN"):""):"Free plan"}</b><br><span class="mute">${S.fol.size} following · ${S.used} recipes cooked up</span></p>
 ${S.prem?"":S.pend?`<p class="mute">Payment submitted (UTR ${S.pend.utr}). Premium activates once it is confirmed.</p>`:`<button class="btn" data-a="paywall">Go Premium for ₹59</button>`}${S.prem?"":`<p class="mute" style="font-size:12px;font-weight:700;margin:10px 0 0">AFTER PAYMENT COPY THE UTR NUMBER FOR FUTURE USE</p>`}<button class="btn sec" style="margin-top:10px" data-a="help">💬 Customer support</button><p class="supnote">Please give your feedback or let us know the issue to rectify.</p><button class="btn sec" style="margin-top:10px" data-a="chpw">🔑 Change password</button><button class="btn sec" style="margin-top:10px" data-a="out">Log out</button></div>`}
-const SUP="studentfuel19@gmail.com";
+const SUP="moodiefoodie101226@gmail.com";
 function helpLinks(){const h=S.help,body=h.m.trim()+"\n\n--\nAccount: "+(S.user?S.user.id:"")+"\nName: "+(S.user?S.user.name:"")+"\nPlan: "+(S.prem?"Premium":"Free"),sub="MoodieFoodie support: "+h.t;
 return{gmail:"https://mail.google.com/mail/?view=cm&fs=1&to="+SUP+"&su="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body),mailto:"mailto:"+SUP+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body)}}
 function helpV(){const h=S.help;return`<div class="ov" data-a="close"><div class="sheet" data-stop role="dialog" aria-label="Customer support"><div style="text-align:center">${logo(56)}<h2 style="font-size:26px;margin-top:6px">Customer support</h2></div>
@@ -270,7 +306,7 @@ ${[["♾️","Unlimited recipe generations"],["📊","Nutrition chart for every 
 <button class="btn cta" style="margin-top:14px;font-size:18px;padding:15px" data-a="topay">Get Premium for ₹59</button><p class="mute" style="font-size:12px;font-weight:700;text-align:center;margin:10px 0 0">AFTER PAYMENT COPY THE UTR NUMBER FOR FUTURE USE</p>
 <button class="mute" style="display:block;margin:12px auto 0" data-a="close">Maybe later</button></div></div>`}
 async function verifyUtr(utr){
-if(!PAY.verifyUrl)return{status:"pending"};/* no server configured: never auto-grant Premium */
+if(!PAY.verifyUrl)return{status:"pending"};
 try{const res=await fetch(PAY.verifyUrl,{method:"POST",headers:authH(),body:JSON.stringify({utr,order:S.pay.order,amount:PAY.amount,startedAt:S.pay.t0})});
 if(res.status==401){forceOut();return{status:"bad",msg:"Please log in again."}}
 const d=await res.json();
@@ -300,7 +336,7 @@ let _sy=null;
 function syncSoon(){if(!TOK||!S.user)return;clearTimeout(_sy);_sy=setTimeout(syncNow,1500)}
 async function syncNow(){if(!TOK||!S.user)return;try{const r=await fetch(API_BASE+"/me/sync",{method:"POST",headers:authH(),body:JSON.stringify({used:S.used,fol:[...S.fol]})});if(r.status==401)forceOut()}catch(e){}}
 async function loadPeople(){if(!TOK)return;try{const r=await fetch(API_BASE+"/people",{headers:{Authorization:"Bearer "+TOK}});if(r.status==401){forceOut();return}const d=await r.json();if(d&&d.ok){S.people=Array.isArray(d.items)?d.items:[];S.peopleLoaded=true;if(S.tab=="people")render()}}catch(e){S.peopleLoaded=true;if(S.tab=="people")render()}}
-async function bootMe(){if(!TOK)return;try{const r=await fetch(API_BASE+"/me",{headers:{Authorization:"Bearer "+TOK}});if(r.status==401){clrSess();TOK="";S.user=null;return}const d=await r.json();if(d&&d.ok){if(!S.user){ensureAcct(d.user);loadAcct(d.user.key)}applyServer(d.user);save();loadPeople()}}catch(e){/* offline: keep the saved copy */}}
+async function bootMe(){if(!TOK)return;try{const r=await fetch(API_BASE+"/me",{headers:{Authorization:"Bearer "+TOK}});if(r.status==401){clrSess();TOK="";S.user=null;return}const d=await r.json();if(d&&d.ok){if(!S.user){ensureAcct(d.user);loadAcct(d.user.key)}applyServer(d.user);save();loadPeople()}}catch(e){}}
 function enter(r){const key=r.user.key,pw=S.f.pw,id=S.f.id;ensureAcct(r.user);loadAcct(key);applyServer(r.user);TOK=r.token;S.tab="cook";S.rec=null;S.ing=[];S.types=[];S.q="";LT=null;S.modal=S.prem?null:"promo";S.busy=false;S.err="";setSess(key,S.rem,TOK);save();
 try{if(S.rem&&pw&&window.PasswordCredential)navigator.credentials.store(new PasswordCredential({id,password:pw,name:S.user.name})).catch(()=>{})}catch(e){}
 S.f.pw="";render();ping();loadPeople()}
@@ -317,7 +353,6 @@ S.f.id=id;S.busy=true;S.err="";render();
 try{const key=(ph?"p":"e")+id.toLowerCase();let r;
 if(S.reg)r=await apiJ("/auth/register",{name:nm,by:S.by,id,password:pw,remember:S.rem});
 else{r=await apiJ("/auth/login",{by:S.by,id,password:pw,remember:S.rem});
-/* Account made on this phone before accounts moved to the server: prove the password locally, then create it on the server (keeps recipes used + follows). */
 if(r.code=="no_account"){const a=accts()[key];
 if(a&&a.h){if(a.h===await sha(pw)||a.h===shaOld(pw)){r=await apiJ("/auth/register",{name:unesc(a.name),by:S.by,id,password:pw,remember:S.rem,migrate:{used:a.used||0,fol:(a.fol||[]).filter(isRegId)}});if(r.ok){delete a.h;putAcct(a)}}else r={ok:false,error:"Wrong password. Please try again."}}}}
 if(!r.ok)return authErr(r.error||"Something went wrong. Please try again.");
@@ -370,13 +405,11 @@ if(a=="addi")$("#ing")&&$("#ing").focus();
 }});
 document.addEventListener("input",e=>{if(e.target.id=="hm")S.help.m=e.target.value;if(e.target.id=="pt")S.draft=e.target.value;if(e.target.id=="ps"){S.q=e.target.value;const l=$("#plist");if(l)l.innerHTML=plist()}});
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="ing"){e.preventDefault();const c=cap(e.target.value.replace(/[<>"&'`]/g,"").trim());if(c&&!S.ing.includes(c))S.ing.push(c);render();$("#ing").focus()}});
-/* Poll the server: activate Premium once the admin approves the pending payment */
 async function checkPay(){if(!PAY.verifyUrl||!S.user||S.prem||!TOK)return;
 try{const r=await fetch(PAY.verifyUrl.replace(/\/verify$/,"/status"),{headers:{Authorization:"Bearer "+TOK}});if(r.status==401){forceOut();return}const d=await r.json();
 if(d.status=="approved"){S.prem=true;S.until=d.until||Date.now()+30*864e5;S.pend=null;save();render();setTimeout(burst,60);tip("Payment confirmed. You are Premium!")}
 else if(d.status=="rejected"&&S.pend){S.pend=null;save();render();tip("Payment could not be confirmed. Please try again.")}}catch(e){}}
 setInterval(checkPay,15000);setTimeout(checkPay,1500);
-/* Usage reporting for the admin page: anonymous device id + heartbeat. Also receives Premium approvals/revocations. */
 const DEV=(()=>{try{let d=localStorage.getItem("mf2:dev");if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));localStorage.setItem("mf2:dev",d)}return d}catch(e){return"tmp"+Math.random().toString(36).slice(2,12)}})();
 const standalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
 async function ping(inst){try{const r=await fetch(PAY.api+"/track/ping",{method:"POST",headers:TOK?authH():{"Content-Type":"application/json"},body:JSON.stringify({dev:DEV,standalone:standalone(),installed:!!inst})});if(r.status==401&&TOK){forceOut();return}const d=await r.json(),b=d.sub;if(!b||!S.user)return;
