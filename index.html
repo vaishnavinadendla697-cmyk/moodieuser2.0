@@ -3,13 +3,12 @@
 <style>
 :root{color-scheme:light;--bg:#F8F7FF;--card:#fff;--ink:#1D1B3A;--mute:#4F4C72;--line:#E4E1F5;--chip:#EFEDFF;--acc:#E85D00;--pink:#E85D00;--mango:#FFC21A;--grape:#6C4CF5;--lime:#B6F03C;--on:#FFE8D6;--err:#C4003A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{height:100%;margin:0}*{box-sizing:border-box}
-body{background:linear-gradient(135deg,#FFE3CC,#E7E0FF 55%,#E6F9C4);color:var(--ink);font:500 16px/1.55 Figtree,system-ui,sans-serif;display:flex;justify-content:center}
+body{background:linear-gradient(135deg,#FFE3CC,#E7E0FF 55%,#E6F9C4);color:var(--ink);font:500 16px/1.55 Figtree,system-ui,sans-serif;}
 h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;margin:0;line-height:1.08;letter-spacing:-.02em}
-#app{width:100%;max-width:440px;height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg);overflow:hidden}
+#app{width:100%;height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg);overflow:hidden}
 #app::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 18% 18%,#FFD6B0,transparent 34%),radial-gradient(circle at 88% 12%,#DDF7A0,transparent 30%),radial-gradient(circle at 72% 88%,#D6CCFF,transparent 36%);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
 @keyframes drift{to{transform:translate(5%,3%) rotate(6deg) scale(1.1)}}
 header,main,nav,.auth,.splash{position:relative;z-index:1}
-@media(min-width:520px){body{align-items:center;padding:20px}#app{height:min(860px,calc(100dvh - 40px));border:10px solid #1D1B3A;border-radius:46px;box-shadow:0 30px 60px rgba(40,30,100,.3)}}
 main{flex:1;overflow-y:auto;padding:18px 16px 28px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;transition:transform .15s cubic-bezier(.3,1.6,.5,1)}
 button:active{transform:scale(.95)}
@@ -83,9 +82,37 @@ textarea{width:100%;padding:14px;border-radius:16px;border:1.5px solid var(--lin
 textarea.sup{min-height:110px;resize:vertical}
 .supnote{font-size:13px;font-weight:700;margin:8px 0 0;color:var(--mute)}
 .sheet a.sm{display:block;text-align:center;text-decoration:none}
+/* ---------- premium recipes ---------- */
+.rc h3{font-size:19px;margin:10px 0 2px;overflow-wrap:anywhere}.rc p,.rc .step{overflow-wrap:anywhere}.rc .row>div:last-child{min-width:0}
+/* ---------- screen adaptation ---------- */
+.row>.sp{min-width:0;overflow-wrap:anywhere}
+.cooking{overflow:auto}
+@media(max-width:420px){header{gap:6px;padding:10px}header .wm{font-size:18px!important}header .pill{font-size:11px;padding:3px 7px}header .plan{font-size:11px;padding:3px 8px}}
+@media(max-width:350px){header .tile{display:none}.modes{gap:6px}}
+@media(min-width:720px){
+.auth{padding-inline:max(20px,calc((100% - 440px)/2))}
+#app.in{display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}
+#app.in>header{grid-area:1/2}#app.in>.sub{grid-area:2/2}#app.in>.devbar{grid-area:3/2}#app.in>main{grid-area:4/2}
+#app.in>nav{grid-area:1/1/-1/2;flex-direction:column;justify-content:flex-start;gap:6px;padding:20px 12px;border-top:0;border-right:1px solid var(--line);overflow-y:auto}
+nav button{flex:none;display:flex;align-items:center;gap:12px;text-align:left;font-size:15px;padding:12px 14px;border-radius:14px}
+nav button b{display:inline}nav .on{background:var(--chip)}nav .on::before{display:none}
+header,.sub{padding-inline:24px}
+main{padding:24px max(24px,calc((100% - 760px)/2)) 40px}
+main.t-recipes,main.t-people{padding-inline:max(24px,calc((100% - 1100px)/2))}
+.rlist,#plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;align-items:start}
+.rlist>*,#plist>*{margin:0}.rlist>.ok,#plist>.ok{grid-column:1/-1}
+.ov{align-items:center;padding:20px}.sheet{max-width:460px;border-radius:26px;max-height:100%}
+}
+@media(min-width:1100px){
+main.t-cook.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start;padding-inline:max(24px,calc((100% - 1200px)/2))}
+main.t-cook.res #rec{margin-top:0!important}
+}
+@media(max-height:500px){header{padding-block:6px}.sub{padding-block:3px}.devbar{padding-block:2px}main{padding-top:12px}#app.in>nav{padding-block:8px;gap:2px}#app.in>nav button{padding-block:7px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E5383B"/><stop offset="1" stop-color="#FFB020"/></linearGradient>
+<symbol id="logo" viewBox="0 0 100 100"><g stroke="#8A8A92" stroke-width="5" stroke-linecap="round" fill="none"><path d="M24 16L72 88"/><path d="M76 20L28 88"/><path d="M17 12L19 24M24 14L25 26M31 18L30 28" stroke-width="3"/></g><ellipse cx="80" cy="15" rx="7" ry="9" fill="#8A8A92" transform="rotate(25 80 15)"/><circle cx="50" cy="53" r="33" fill="#FFF6E0" stroke="#2A1A12" stroke-width="3"/><circle cx="50" cy="53" r="26" fill="none" stroke="#E8D7B8" stroke-width="2"/><ellipse cx="39" cy="46" rx="9" ry="8" fill="#fff" stroke="#2A1A12" stroke-width="2"/><ellipse cx="61" cy="46" rx="9" ry="8" fill="#fff" stroke="#2A1A12" stroke-width="2"/><circle cx="39" cy="46" r="4.3" fill="#F28C1B"/><circle cx="61" cy="46" r="4.3" fill="#F28C1B"/><path d="M37 62Q50 75 63 62" stroke="#D4301C" stroke-width="4.5" fill="none" stroke-linecap="round"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <linearGradient id="mf-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FAD4C8"/><stop offset="50%" stop-color="#FDE9D2"/><stop offset="100%" stop-color="#FAF3C8"/></linearGradient>
 <symbol id="logo" viewBox="0 0 100 100">
   <circle cx="50" cy="50" r="48" fill="url(#mf-bg)" stroke="#FFF7EE" stroke-width="2"/>
@@ -124,7 +151,8 @@ textarea.sup{min-height:110px;resize:vertical}
     <path d="M-2 -3L0 -5L2 -3" stroke="#3B8C4A" stroke-width="1.4" stroke-linecap="round" fill="none"/>
   </g>
   <text x="50" y="92" text-anchor="middle" font-family="Bricolage Grotesque,system-ui,sans-serif" font-weight="800" font-size="11.5" letter-spacing="-0.3"><tspan fill="#1D1B3A">Moodie</tspan><tspan fill="#E85D00">Foodie</tspan></text>
-</symbol></defs></svg>
+</symbol>
+</svg></defs></svg>
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -155,7 +183,10 @@ if(dal&&i==0&&FORM[S.style][0].includes("Kh")||dal&&i==0&&/Indian|Hyder|Punjabi|
 return clean(`${S.style} ${(f[i]||f[2]).replace("{m}",m)}`)}
 const DISH={Healthy:"Light Bowl",Breakfast:"Morning Plate",Lunch:"Lunch Special",Snack:"Crispy Bites",Dinner:"Night Curry"};
 const SUG=["Onion","Tomato","Potato","Paneer","Rice","Egg","Chicken","Spinach","Capsicum","Curd"];
-let S={user:null,reg:false,by:"email",f:{nm:"",id:"",pw:""},help:{t:"Issue",m:""},rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set(),people:[],peopleLoaded:false,like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
+let S={user:null,reg:false,by:"email",f:{nm:"",id:"",pw:""},help:{t:"Issue",m:""},rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set(),people:[],peopleLoaded:false,recipes:null,recErr:"",open:new Set(),like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
+/* PAYMENT SETUP: money goes to this UPI ID (linked to the owner's bank account). Never put account numbers, PINs or secrets in this file. */
+/* SERVER ADDRESS: when this page is opened from the server (https://your-site/), it talks to that same server automatically.
+   Only if you host this page somewhere else, put the server address here, e.g. "https://moodiefoodie.onrender.com" */
 const SERVER_URL="";
 const API_BASE=(SERVER_URL||(/^https?:/.test(location.protocol)?location.origin:"http://localhost:3000")).replace(/\/$/,"");
 const PAY={upiId:"vaishnavin3755@nyes",payee:"VAISHNAVI N",amount:59,trustUtr:false,verifyUrl:API_BASE+"/verify",api:API_BASE,rzp:false};
@@ -170,7 +201,7 @@ for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24
 let[a,c,d,e,f,g,hh,j]=H;for(let i=0;i<64;i++){const t1=(j+(r(f,6)^r(f,11)^r(f,25))+((f&g)^(~f&hh))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&c)^(a&d)^(c&d)))|0;j=hh;hh=g;g=f;f=(e+t1)|0;e=d;d=c;c=a;a=(t1+t2)|0}
 [a,c,d,e,f,g,hh,j].forEach((v,i)=>H[i]=(H[i]+v)|0)}return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
 function sha(t){const m="mf:"+t;try{return crypto.subtle.digest("SHA-256",new TextEncoder().encode(m)).then(b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""))}catch(e){return Promise.resolve(sha256js(m))}}
-const shaOld=t=>{try{return btoa(unescape(encodeURIComponent("mf:"+t)))}catch(e){return""}};
+const shaOld=t=>{try{return btoa(unescape(encodeURIComponent("mf:"+t)))}catch(e){return""}};/* hash format used by older builds on plain http */
 function loadAcct(k){const a=accts()[k];if(!a)return false;S.user={name:a.name,id:a.disp,key:k};S.until=a.until||0;S.prem=!!a.prem&&(!a.until||a.until>Date.now());S.posts=a.posts||[];S.used=a.used||0;S.fol=new Set((a.fol||[]).filter(isRegId));S.pend=a.pend||null;return true}
 function save(){if(!S.user)return;const o=accts()[S.user.key]||{};putAcct({...o,id:S.user.key,name:S.user.name,disp:S.user.id,prem:S.prem,used:S.used,fol:[...S.fol],pend:S.pend||null,until:S.until||0,posts:S.posts});syncSoon();}
 const LK="mf2:last";
@@ -239,12 +270,13 @@ return{title,mood:S.mood,ing:[...ing],mode:m,types:[...t],style:S.style,time:{Ea
 let LT=null;
 function head(){return`<header>${logo(30)}${wm(22)}<span class="sp"></span><span class="pill">${S.prem?"Unlimited":Math.max(0,5-S.used)+" of 5 free left"}</span><button class="plan ${S.prem?"pr":""}" data-a="${S.prem?"tab":"paywall"}" data-v="me">${S.prem?"PREMIUM":"FREE"}</button></header><div class="sub"><span>Following <b>${S.fol.size}</b> · Cooking <b>${S.used}</b></span><span>${S.prem?"Premium plan":"Free plan"}<button class="snd" data-a="snd" aria-label="Sound on or off" aria-pressed="${Snd.on}">${Snd.on?"🔊":"🔇"}</button></span></div><div class="devbar" role="note">DO NOT FORGET YOUR PASSWORD!!</div>`}
 function render(){
-const a=$("#app");
+const a=$("#app");a.classList.toggle("in",!S.splash&&!!S.user);
 if(S.splash){a.innerHTML=splashV();return}
 if(!S.user){a.innerHTML=authV();return}
 const y=($("main")||{}).scrollTop||0,ent=LT!=S.tab;
-const nav=`<nav>${[["cook","🍳","Cook"],["home","📰","Feed"],["people","👥","People"],["me","😋","Me"]].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${S.tab==k?"on":""}"><b>${i}</b>${l}</button>`).join("")}</nav>`;
-a.innerHTML=`${head()}<main class="${ent?"enter":""}">${{home:homeV,cook:cookV,people:peopleV,me:meV}[S.tab]()}</main>${nav}${S.cook?cookingV():""}${S.modal?modalV():""}`;
+const nav=`<nav>${[["cook","🍳","Cook"],["recipes","📖","Recipes"],["home","📰","Feed"],["people","👥","People"],["me","😋","Me"]].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${S.tab==k?"on":""}"><b>${i}</b>${l}</button>`).join("")}</nav>`;
+a.innerHTML=`${head()}<main class="t-${S.tab}${S.tab=="cook"&&S.rec?" res":""}${ent?" enter":""}">${{home:homeV,cook:cookV,recipes:recipesV,people:peopleV,me:meV}[S.tab]()}</main>${nav}${S.cook?cookingV():""}${S.modal?modalV():""}`;
+if(S.tab=="recipes"&&S.prem&&!S.recipes&&!S.recErr&&ent===false&&!S.recBusy){S.recBusy=true;loadRecipes().finally(()=>S.recBusy=false)}
 if(!ent&&$("main"))$("main").scrollTop=y;LT=S.tab;drawQR()}
 function authV(){const ph=S.by=="phone",v=x=>esc(S.f[x]||"").replace(/`/g,"&#96;");return`<div class="auth">${FL}${logo(84)}<div style="margin:16px 0 6px">${wm(40)}</div><p class="mute">Tell us what is in your kitchen. We will match your mood.</p><p class="devnote" role="note">DO NOT FORGET YOUR PASSWORD!!</p>
 <div class="tabs"><button type="button" class="chip ${!ph?"on":""}" data-a="by" data-v="email">Email</button><button type="button" class="chip ${ph?"on":""}" data-a="by" data-v="phone">Phone</button></div>
@@ -269,13 +301,13 @@ function post(p){const l=S.like.has(p.id),c=S.cm[p.id]||[];return`<div class="ca
 <div class="row"><button data-a="like" data-v="${p.id}" aria-pressed="${l}">${l?"❤️":"🤍"} ${l?1:0} Like</button><span class="sp"></span>${p.mine?`<button class="mute" data-a="delpost" data-v="${p.id}">Delete</button>`:""}</div>${c.map(x=>`<div class="cm"><b>${S.user.name}</b> ${esc(x)}</div>`).join("")}
 <div class="row" style="margin-top:8px"><input id="c${p.id}" placeholder="Write a comment" style="margin:0"><button class="btn sm" data-a="comment" data-v="${p.id}">Post</button></div></div>`}
 function cookV(){const ch=(k,v,on,pre)=>`<button class="chip ${on?"on":""}" data-a="${k}" data-v="${v}" aria-pressed="${on}">${pre} ${v}</button>`,sec=(h,t,b)=>`<section><div class="sh"><h3>${h}</h3><span>${t}</span></div>${b}</section>`;
-return`<section><h2 class="hd">What’s in your <span class="ul">kitchen${SQ}</span>?</h2><p class="mute" style="margin:10px 0 0">Add what you already have and tell us your mood. We will build the recipe around it.</p></section>`
+return`<div><section><h2 class="hd">What’s in your <span class="ul">kitchen${SQ}</span>?</h2><p class="mute" style="margin:10px 0 0">Add what you already have and tell us your mood. We will build the recipe around it.</p></section>`
 +sec("Your mood","Pick one",Object.keys(MOOD).map(m=>`<button class="chip mood ${S.mood==m?"on":""}" data-a="mood" data-v="${m}" aria-pressed="${S.mood==m}">${MOOD[m][0]} ${m}</button>`).join(""))
 +sec("Ingredients","Add a few",`<div class="row"><input id="ing" aria-label="Ingredient" placeholder="e.g. paneer, tomato, rice…" style="margin:0"><button class="add" data-a="addi" aria-label="Add ingredient">+</button></div><div style="margin-top:12px">${S.ing.map(i=>`<button class="chip on" data-a="deli" data-v="${i}" aria-label="Remove ${i}">${i} ✕</button>`).join("")}${SUG.filter(x=>!S.ing.includes(x)).map(x=>`<button class="chip q" data-a="qi" data-v="${x}">+ ${x.toLowerCase()}</button>`).join("")}</div>`)
 +sec("Cooking mode","Pick one",`<div class="modes">${[["Easy","🥄","under 20 min"],["Medium","🍲","a little focus"],["Hard","🔥","worth the effort"]].map(([m,e,t])=>`<button class="mc ${S.mode==m?"on":""}" data-a="mode" data-v="${m}" aria-pressed="${S.mode==m}"><span class="e">${e}</span><b>${m}</b><small>${t}</small></button>`).join("")}</div>`)
 +sec("Meal type","Pick any",TYPES.map(t=>ch("type",t,S.types.includes(t),TE[t])).join(""))
 +sec("Cooking style","Pick one",STYLES.map(t=>ch("style",t,S.style==t,SE[t])).join(""))
-+`<section><div class="err" role="alert" style="margin-top:14px">${S.err}</div><button class="btn" data-a="gen">✨ Generate my recipe</button><div class="mute" style="text-align:center;margin-top:8px">${S.prem?"Unlimited recipes":Math.max(0,5-S.used)+" free recipes left"}</div></section>${S.rec?recV():""}`}
++`<section><div class="err" role="alert" style="margin-top:14px">${S.err}</div><button class="btn" data-a="gen">✨ Generate my recipe</button><div class="mute" style="text-align:center;margin-top:8px">${S.prem?"Unlimited recipes":Math.max(0,5-S.used)+" free recipes left"}</div><div class="mute" style="text-align:center;font-size:12px;margin-top:4px">Premium members can see the recipes you generate, with your cook name.</div></section></div>${S.rec?`<div>${recV()}</div>`:""}`}
 function recV(){const r=S.rec,n=nutrition(r);
 return`<div id="rec" class="card ${S.fresh?"pop":""}" style="margin-top:16px"><h2 style="font-size:26px">${r.title}</h2><div class="mute" style="font-size:13px;font-weight:700;margin:2px 0 6px">DON'T MIND THE TITLE NAME!!!🤷‍♂️🤦‍♀️😜</div><div style="font-weight:700">${MOOD[r.mood][0]} ${MOOD[r.mood][1]}</div><div class="mute">${r.mode} · ${r.time} min · ${r.types.join(", ")||"Any meal"} · ${r.style}</div>
 <h3 style="margin-top:12px;font-size:18px">Ingredients</h3><p>${r.ing.join(", ")}, oil, salt, spices</p><h3 style="font-size:18px">Method</h3>${r.steps.map((s,i)=>`<div class="step ${S.fresh?"in":""}" style="animation-delay:${.3+i*.09}s"><b>${i+1}</b><div>${s}</div></div>`).join("")}</div>
@@ -283,6 +315,19 @@ return`<div id="rec" class="card ${S.fresh?"pop":""}" style="margin-top:16px"><h
 <div class="${S.prem?"":"lock"}" style="margin-top:10px">${Object.entries(n).map(([k,[v,u,mx]])=>`<div style="margin:8px 0"><div class="row"><b>${k}</b><span class="sp"></span>${v} ${u}</div><div class="bar"><span style="width:${Math.min(100,v/mx*100)}%"></span></div></div>`).join("")}</div>
 ${S.prem?"":`<button class="btn" style="margin-top:12px" data-a="paywall">Unlock nutrition chart for ₹59</button>`}</div>`}
 function prow(p){return`<div class="card row"><div class="av">${esc(p.e)}</div><div class="sp"><b>${esc(p.n)}</b><div class="mute">@${esc(p.h)} · ${esc(p.b)}</div></div><button class="btn sm ${S.fol.has(p.id)?"sec":""}" data-a="fol" data-v="${esc(p.id)}">${S.fol.has(p.id)?"Following":"Follow"}</button></div>`}
+const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?"just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" hr ago":new Date(t).toLocaleDateString("en-IN",{day:"numeric",month:"short"})};
+function rcard(r){const o=S.open.has(r.id),x=r.cook;return`<article class="card rc"><div class="row"><div class="av">${esc(x.e)}</div><div><b>${esc(x.n)}</b><div class="mute">@${esc(x.h)} · ${ago(r.at)}</div></div></div>
+<h3>${esc(r.title)}</h3><div class="mute">${[r.mood,r.mode,r.time+" min",r.style,...r.types].map(esc).join(" · ")}</div><p>${r.ing.map(esc).join(", ")}</p>
+${o?`<h4 style="margin:0">Method</h4>${r.steps.map((s,i)=>`<div class="step"><b>${i+1}</b><div>${esc(s)}</div></div>`).join("")}`:""}<button class="btn sec sm" data-a="rcp" data-v="${esc(r.id)}" aria-expanded="${o}">${o?"Hide method":"View method"}</button></article>`}
+function recipesV(){const t=`<h2 class="hd" style="margin-bottom:12px">Recipes from other cooks</h2>`,box=(h,p,b)=>`${t}<div class="card ok"><h3>${h}</h3><p class="mute">${p}</p>${b}</div>`,btn=(a,l)=>`<button class="btn sm" data-a="${a}" data-v="recipes">${l}</button>`;
+if(!S.prem)return box("🔒 A Premium feature","See what other MoodieFoodie cooks are generating, with full ingredients and method.",btn("paywall","Go Premium for ₹59"));
+if(S.recErr)return box("Could not load recipes",esc(S.recErr),btn("tab","Try again"));
+if(!S.recipes)return box("Loading recipes…","","");
+if(!S.recipes.length)return box("No recipes yet","Recipes other cooks generate will appear here.",btn("tab","Refresh"));
+return`${t}<div class="rlist">${S.recipes.map(rcard).join("")}</div>`}
+async function loadRecipes(){if(!TOK||!S.prem)return;const tok=TOK;S.recErr="";try{const r=await fetch(API_BASE+"/recipes",{headers:{Authorization:"Bearer "+tok}});if(tok!==TOK)return;if(r.status==401){forceOut();return}const d=await r.json();if(tok!==TOK)return;
+if(r.status==403){S.prem=false;S.until=0;S.recipes=null;save()}else if(d.ok)S.recipes=d.items;else S.recErr=d.error||"Please try again."}catch(e){S.recErr="Check your internet connection and try again."}if(S.tab=="recipes")render()}
+function shareRecipe(r){if(!TOK)return;fetch(API_BASE+"/recipes",{method:"POST",headers:authH(),body:JSON.stringify(r)}).catch(()=>{})}
 function plist(){if(!S.peopleLoaded)return`<div class="card ok"><p class="mute">Loading registered cooks…</p></div>`;const q=S.q.trim().toLowerCase().replace(/^@/,""),r=S.people.filter(p=>!q||[p.n,p.h,p.b].join(" ").toLowerCase().includes(q));
 return r.length?r.map(prow).join(""):`<div class="card ok"><h3>${q?"No cook found":"No other registered cooks yet"}</h3><p class="mute">${q?"Check the spelling or try their username. You can also invite them to MoodieFoodie.":"Invite a friend to join MoodieFoodie so you can follow them here."}</p><button class="btn sm" data-a="invite">Invite a friend</button></div>`}
 function peopleV(){return`<h2 class="hd" style="margin-bottom:12px">Find cooks</h2><input id="ps" type="search" aria-label="Search cooks" placeholder="Search by name or @username" value="${S.q.replace(/"/g,"&quot;")}" autocomplete="off"><div class="mute" style="margin:-2px 0 12px">${S.q?"Search results":"Suggested for you"}</div><div id="plist">${plist()}</div>`}
@@ -302,7 +347,7 @@ function helpV(){const h=S.help;return`<div class="ov" data-a="close"><div class
 function chpwV(){return`<div class="ov" data-a="close"><div class="sheet" data-stop role="dialog" aria-label="Change password"><h2 style="font-size:24px;margin-bottom:10px">Change password</h2><input id="cp0" type="password" placeholder="Current password" autocomplete="current-password"><input id="cp1" type="password" placeholder="New password (min 6 characters)" autocomplete="new-password"><input id="cp2" type="password" placeholder="Repeat new password" autocomplete="new-password"><div class="err" role="alert">${S.err}</div><button class="btn" data-a="chpwgo">Save new password</button><button class="mute" style="display:block;margin:10px auto 0" data-a="close">Cancel</button></div></div>`}
 function modalV(){if(S.modal=="chpw")return chpwV();if(S.modal=="help")return helpV();if(S.modal=="pay")return payV();
 return`<div class="ov" data-a="close"><div class="sheet" data-stop role="dialog" aria-label="Premium"><div style="text-align:center">${logo(64)}<h2 style="font-size:28px;margin-top:6px">${S.modal=="limit"?"You have used your 5 free recipes":"Cook without limits"}</h2><div class="mute">Upgrade to MoodieFoodie Premium</div><div class="price">₹59<span class="mute" style="font-size:15px"> / month</span></div></div>
-${[["♾️","Unlimited recipe generations"],["📊","Nutrition chart for every recipe"],["👥","Keep following and chatting with cooks"],["⚡","Priority for new styles and features"]].map(([i,t])=>`<div class="perk"><i>${i}</i><div><b>${t}</b></div></div>`).join("")}
+${[["♾️","Unlimited recipe generations"],["📊","Nutrition chart for every recipe"],["📖","See recipes other cooks generate"],["👥","Keep following and chatting with cooks"],["⚡","Priority for new styles and features"]].map(([i,t])=>`<div class="perk"><i>${i}</i><div><b>${t}</b></div></div>`).join("")}
 <button class="btn cta" style="margin-top:14px;font-size:18px;padding:15px" data-a="topay">Get Premium for ₹59</button><p class="mute" style="font-size:12px;font-weight:700;text-align:center;margin:10px 0 0">AFTER PAYMENT COPY THE UTR NUMBER FOR FUTURE USE</p>
 <button class="mute" style="display:block;margin:12px auto 0" data-a="close">Maybe later</button></div></div>`}
 async function verifyUtr(utr){
@@ -329,15 +374,15 @@ function authErr(m,raw){S.err=raw?esc(m):m;S.busy=false;render()}
 function ensureAcct(u){if(!accts()[u.key])putAcct({id:u.key,name:esc(u.name),disp:esc(u.disp),prem:false,used:0,fol:[]})}
 function applySub(u){S.prem=!!u.prem;S.until=u.until||0}
 function applyServer(u){if(!S.user)return;S.user.name=esc(u.name);S.user.id=esc(u.disp);applySub(u);S.used=Math.max(S.used||0,u.used||0);if(Array.isArray(u.fol))S.fol=new Set(u.fol.filter(isRegId))}
-function forceOut(){if(!S.user&&!TOK)return;clrSess();TOK="";S.draft="";S.share=false;S.user=null;S.people=[];S.peopleLoaded=false;S.fol=new Set();S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q="";S.err="Your session ended. Please log in again.";render()}
+function forceOut(){if(!S.user&&!TOK)return;clrSess();TOK="";S.draft="";S.share=false;S.user=null;S.people=[];S.peopleLoaded=false;S.recipes=null;S.open=new Set();S.fol=new Set();S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q="";S.err="Your session ended. Please log in again.";render()}
 function logoutSrv(){try{if(TOK)fetch(API_BASE+"/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+TOK}}).catch(()=>{})}catch(e){}TOK=""}
 const authH=()=>({"Content-Type":"application/json",Authorization:"Bearer "+TOK});
 let _sy=null;
 function syncSoon(){if(!TOK||!S.user)return;clearTimeout(_sy);_sy=setTimeout(syncNow,1500)}
 async function syncNow(){if(!TOK||!S.user)return;try{const r=await fetch(API_BASE+"/me/sync",{method:"POST",headers:authH(),body:JSON.stringify({used:S.used,fol:[...S.fol]})});if(r.status==401)forceOut()}catch(e){}}
 async function loadPeople(){if(!TOK)return;try{const r=await fetch(API_BASE+"/people",{headers:{Authorization:"Bearer "+TOK}});if(r.status==401){forceOut();return}const d=await r.json();if(d&&d.ok){S.people=Array.isArray(d.items)?d.items:[];S.peopleLoaded=true;if(S.tab=="people")render()}}catch(e){S.peopleLoaded=true;if(S.tab=="people")render()}}
-async function bootMe(){if(!TOK)return;try{const r=await fetch(API_BASE+"/me",{headers:{Authorization:"Bearer "+TOK}});if(r.status==401){clrSess();TOK="";S.user=null;return}const d=await r.json();if(d&&d.ok){if(!S.user){ensureAcct(d.user);loadAcct(d.user.key)}applyServer(d.user);save();loadPeople()}}catch(e){}}
-function enter(r){const key=r.user.key,pw=S.f.pw,id=S.f.id;ensureAcct(r.user);loadAcct(key);applyServer(r.user);TOK=r.token;S.tab="cook";S.rec=null;S.ing=[];S.types=[];S.q="";LT=null;S.modal=S.prem?null:"promo";S.busy=false;S.err="";setSess(key,S.rem,TOK);save();
+async function bootMe(){if(!TOK)return;try{const r=await fetch(API_BASE+"/me",{headers:{Authorization:"Bearer "+TOK}});if(r.status==401){clrSess();TOK="";S.user=null;return}const d=await r.json();if(d&&d.ok){if(!S.user){ensureAcct(d.user);loadAcct(d.user.key)}applyServer(d.user);save();loadPeople()}}catch(e){/* offline: keep the saved copy */}}
+function enter(r){const key=r.user.key,pw=S.f.pw,id=S.f.id;ensureAcct(r.user);loadAcct(key);applyServer(r.user);TOK=r.token;S.recipes=null;S.open=new Set();S.tab="cook";S.rec=null;S.ing=[];S.types=[];S.q="";LT=null;S.modal=S.prem?null:"promo";S.busy=false;S.err="";setSess(key,S.rem,TOK);save();
 try{if(S.rem&&pw&&window.PasswordCredential)navigator.credentials.store(new PasswordCredential({id,password:pw,name:S.user.name})).catch(()=>{})}catch(e){}
 S.f.pw="";render();ping();loadPeople()}
 async function apiJ(path,body){const r=await fetch(API_BASE+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}d.status=r.status;return d}
@@ -353,6 +398,7 @@ S.f.id=id;S.busy=true;S.err="";render();
 try{const key=(ph?"p":"e")+id.toLowerCase();let r;
 if(S.reg)r=await apiJ("/auth/register",{name:nm,by:S.by,id,password:pw,remember:S.rem});
 else{r=await apiJ("/auth/login",{by:S.by,id,password:pw,remember:S.rem});
+/* Account made on this phone before accounts moved to the server: prove the password locally, then create it on the server (keeps recipes used + follows). */
 if(r.code=="no_account"){const a=accts()[key];
 if(a&&a.h){if(a.h===await sha(pw)||a.h===shaOld(pw)){r=await apiJ("/auth/register",{name:unesc(a.name),by:S.by,id,password:pw,remember:S.rem,migrate:{used:a.used||0,fol:(a.fol||[]).filter(isRegId)}});if(r.ok){delete a.h;putAcct(a)}}else r={ok:false,error:"Wrong password. Please try again."}}}}
 if(!r.ok)return authErr(r.error||"Something went wrong. Please try again.");
@@ -369,7 +415,8 @@ if(a=="snd"){Snd.toggle();syncSnd();return}
 grab();S.err="";S.fresh=false;
 const A={
 by:()=>{S.by=v;S.f.id=""},reg:()=>{S.reg=!S.reg;S.f.pw="";},
-tab:()=>{S.tab=v;if(v=="people")loadPeople()},
+tab:()=>{S.tab=v;if(v=="people")loadPeople();if(v=="recipes")loadRecipes()},
+rcp:()=>{S.open.has(v)?S.open.delete(v):S.open.add(v)},
 like:()=>S.like.has(+v)?S.like.delete(+v):S.like.add(+v),
 comment:()=>{const t=$("#c"+v).value.trim();if(t)(S.cm[v]=S.cm[v]||[]).push(t)},
 fol:()=>{S.fol.has(v)?S.fol.delete(v):S.fol.add(v);save()},
@@ -385,7 +432,7 @@ addi:()=>{const c=cap($("#ing").value.replace(/[<>"&'`]/g,"").trim());if(c&&!S.i
 qi:()=>S.ing.push(v),deli:()=>S.ing=S.ing.filter(x=>x!=v),
 gen:()=>{if(!S.ing.length)return S.err="Add at least one ingredient.";
 if(!S.prem&&S.used>=5)return S.modal="limit";
-if(S.cook)return;S.cook=true;Snd.cook();setTimeout(()=>{S.cook=false;Snd.stop();S.rec=gen();S.used++;S.fresh=true;save();render();finish()},reduce()?300:2600)},
+if(S.cook)return;S.cook=true;Snd.cook();setTimeout(()=>{S.cook=false;Snd.stop();S.rec=gen();shareRecipe(S.rec);S.used++;S.fresh=true;save();render();finish()},reduce()?300:2600)},
 paywall:()=>S.modal="promo",topay:()=>{S.modal="pay";S.pay.st="form";S.pay.order="MF"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();S.pay.t0=Date.now();S.pay.busy=false},
 close:()=>S.modal=null,chpw:()=>{S.modal="chpw"},chpwgo:()=>{const a=$("#cp0").value,b=$("#cp1").value,c=$("#cp2").value;if(!a)return S.err="Enter your current password.";if(b.length<6)return S.err="New password needs at least 6 characters.";if(b!==c)return S.err="The new passwords do not match.";
 fetch(API_BASE+"/auth/change-password",{method:"POST",headers:authH(),body:JSON.stringify({current:a,next:b})}).then(r=>r.json().then(d=>({s:r.status,d}))).then(({s:st,d})=>{if(st==401&&d.code=="auth"){forceOut();return}if(d.ok){S.modal=null;render();tip("Password changed")}else{S.err=d.error||"Could not change the password.";render()}}).catch(()=>{S.err="Cannot reach the server.";render()})},help:()=>{S.modal="help"},
@@ -399,17 +446,19 @@ else if(r.status=="pending"){us.push(u);try{localStorage.setItem("mf2:utr",JSON.
 else{S.err=r.msg||"We could not verify this payment.";render()}})},
 pay:()=>{const u=$("#upi").value.trim();if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(u))return S.err="Enter a valid UPI ID, like name@okhdfcbank.";
 S.pay.st="wait";setTimeout(()=>{S.prem=true;S.until=Date.now()+30*864e5;S.pay.st="done";save();render();burst()},1800)},
-out:()=>{logoutSrv();S.draft="";S.share=false;clrSess();S.f.pw="";Snd.stop();S.user=null;S.people=[];S.peopleLoaded=false;S.fol=new Set();S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q="";ping()}};
+out:()=>{logoutSrv();S.draft="";S.share=false;clrSess();S.f.pw="";Snd.stop();S.user=null;S.people=[];S.peopleLoaded=false;S.recipes=null;S.open=new Set();S.fol=new Set();S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q="";ping()}};
 if(A[a]){const r=A[a]();if(a=="gen"||a=="addi"||a=="qi"||a=="deli"||true)render();
 if(a=="addi")$("#ing")&&$("#ing").focus();
 }});
 document.addEventListener("input",e=>{if(e.target.id=="hm")S.help.m=e.target.value;if(e.target.id=="pt")S.draft=e.target.value;if(e.target.id=="ps"){S.q=e.target.value;const l=$("#plist");if(l)l.innerHTML=plist()}});
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="ing"){e.preventDefault();const c=cap(e.target.value.replace(/[<>"&'`]/g,"").trim());if(c&&!S.ing.includes(c))S.ing.push(c);render();$("#ing").focus()}});
+/* Poll the server: activate Premium once the admin approves the pending payment */
 async function checkPay(){if(!PAY.verifyUrl||!S.user||S.prem||!TOK)return;
 try{const r=await fetch(PAY.verifyUrl.replace(/\/verify$/,"/status"),{headers:{Authorization:"Bearer "+TOK}});if(r.status==401){forceOut();return}const d=await r.json();
 if(d.status=="approved"){S.prem=true;S.until=d.until||Date.now()+30*864e5;S.pend=null;save();render();setTimeout(burst,60);tip("Payment confirmed. You are Premium!")}
 else if(d.status=="rejected"&&S.pend){S.pend=null;save();render();tip("Payment could not be confirmed. Please try again.")}}catch(e){}}
 setInterval(checkPay,15000);setTimeout(checkPay,1500);
+/* Usage reporting for the admin page: anonymous device id + heartbeat. Also receives Premium approvals/revocations. */
 const DEV=(()=>{try{let d=localStorage.getItem("mf2:dev");if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));localStorage.setItem("mf2:dev",d)}return d}catch(e){return"tmp"+Math.random().toString(36).slice(2,12)}})();
 const standalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
 async function ping(inst){try{const r=await fetch(PAY.api+"/track/ping",{method:"POST",headers:TOK?authH():{"Content-Type":"application/json"},body:JSON.stringify({dev:DEV,standalone:standalone(),installed:!!inst})});if(r.status==401&&TOK){forceOut();return}const d=await r.json(),b=d.sub;if(!b||!S.user)return;
