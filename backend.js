@@ -63,19 +63,20 @@ app.use(async (req, res, next) => {
   // Reload when the copy is older than 2.5 s, and ALWAYS for logins, sign-ups, payments, the admin API and unknown login tokens
   // (a login made on another server instance must be visible straight away).
   const tk = String(req.get("authorization") || "").match(/^Bearer\s+(\S+)$/i);
-  const must = /^\/(auth|verify|internal|people)\b/.test(req.path) || (tk && !db.sessions[tokHash(tk[1])]);
+  const must = /^\/(auth|verify|internal|people|recipes)\b/.test(req.path) || (tk && !db.sessions[tokHash(tk[1])]);
   try { if (inflight === 1 && !dirty && (must || Date.now() - lastLoad > 2500)) await loadRecords(); next(); } catch (e) { release(); next(e); }
 });
 
 const AMOUNT = 59, DAY = 864e5, ONLINE_MS = 90 * 1000, MAX_USERS = 50000, MAX_DEVICES = 30000;
+const MAX_RECIPES = 1000, MAX_RECIPES_PER_USER = 20;          // oldest are dropped first
 
 // ---------- database ----------
 // With MONGODB_URI (free MongoDB Atlas) every account, device, payment and session is its own small record.
 // Only changed records are written, so two servers can never overwrite each other's data (needed on Vercel).
 // Without it, a local data.json file is used (fine on your own computer, NOT on hosting).
 const DB_FILE = process.env.DATA_FILE || path.join(__dirname, "data.json");
-const TYPES = ["users", "devices", "claims", "sessions", "gateway"];
-const emptyDb = () => ({ users: {}, devices: {}, claims: {}, sessions: {}, gateway: {} });
+const TYPES = ["users", "devices", "claims", "sessions", "gateway", "recipes"];
+const emptyDb = () => ({ users: {}, devices: {}, claims: {}, sessions: {}, gateway: {}, recipes: {} });
 let db = emptyDb();
 let mcol = null, timer = null, writing = Promise.resolve(), devCount = 0;
 let snap = {}, dirty = false, lastLoad = 0, inflight = 0;   // snap = what MongoDB holds (per record), dirty = unsaved changes
@@ -288,6 +289,29 @@ app.get("/people", needUser, (req, res) => {
   res.json({ ok: true, items });
 });
 
+// ---------- recipes: every user's generated recipes are saved; only Premium can read other people's ----------
+const cleanList = (a, n, len) => (Array.isArray(a) ? a : []).slice(0, n).map(x => clip(x, len).trim()).filter(Boolean);
+const newestFirst = () => Object.values(db.recipes).sort((a, b) => b.at - a.at);
+app.post("/recipes", needUser, (req, res) => {
+  const u = req.user, b = req.body || {};
+  if (limited(u.key, "recipe", 30, 10 * 60e3)) return res.status(429).json({ ok: false, error: "Too many recipes. Please wait a few minutes." });
+  const title = clip(b.title, 120).trim(), ing = cleanList(b.ing, 30, 40), steps = cleanList(b.steps, 40, 400);
+  if (!title || !ing.length || !steps.length) return res.status(400).json({ ok: false, error: "Incomplete recipe." });
+  const id = "r_" + crypto.randomBytes(8).toString("hex");
+  db.recipes[id] = { id, by: u.key, at: Date.now(), title, ing, steps, mood: clip(b.mood, 20), mode: clip(b.mode, 10), style: clip(b.style, 30), time: clampInt(b.time, 0, 600), types: cleanList(b.types, 5, 20) };
+  newestFirst().filter(r => r.by === u.key).slice(MAX_RECIPES_PER_USER).forEach(r => delete db.recipes[r.id]);
+  newestFirst().slice(MAX_RECIPES).forEach(r => delete db.recipes[r.id]);
+  save(); res.json({ ok: true });
+});
+app.get("/recipes", needUser, (req, res) => {
+  if (!isPrem(req.user)) return res.status(403).json({ ok: false, error: "Premium is needed to see other cooks' recipes.", code: "premium" });
+  const items = newestFirst().filter(r => r.by !== req.user.key && db.users[r.by]).slice(0, 60).map(({ by, ...r }) => {
+    const pid = pubIdOf(by), name = db.users[by].name;            // never send the author's email or phone number
+    return { ...r, cook: { n: clip(name || "MoodieFoodie Cook", 80), h: handleOf(name, pid), e: emojiOf(pid) } };
+  });
+  res.set("Cache-Control", "no-store"); res.json({ ok: true, items });
+});
+
 // ---------- public: tracking ----------
 app.post("/track/ping", (req, res) => {
   if (limited(req.ip, "ping", 60, 60e3)) return res.sendStatus(429);
@@ -425,7 +449,7 @@ app.post("/internal/users/reset-password", async (req, res) => {
 // Deletes the account and its sessions. Payment records are kept for your books.
 app.post("/internal/users/delete", (req, res) => {
   const k = (req.body || {}).key; if (!db.users[k]) return res.status(404).json({ error: "No such user." });
-  delete db.users[k]; dropSessions(k); Object.values(db.devices).forEach(d => { if (d.user === k) delete d.user; }); save(); res.json({ ok: true });
+  delete db.users[k]; dropSessions(k); Object.values(db.recipes).forEach(r => { if (r.by === k) delete db.recipes[r.id]; }); Object.values(db.devices).forEach(d => { if (d.user === k) delete d.user; }); save(); res.json({ ok: true });
 });
 
 // JSON errors (for example a broken request body) instead of an HTML error page
