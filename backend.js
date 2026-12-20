@@ -27,7 +27,10 @@ const scrypt = promisify(crypto.scrypt);
 const SERVERLESS = !!process.env.VERCEL;                                  // Vercel runs the app per request (no always-on server)
 const HOSTED = !!process.env.PORT || SERVERLESS;                          // hosting platforms set PORT; your own computer does not
 const DEV_ADMIN_KEY = "dev-local-key-change-me"; // only used on your own computer when ADMIN_API_KEY is empty
-const ADMIN_KEY = process.env.ADMIN_API_KEY || (HOSTED ? "" : DEV_ADMIN_KEY);
+// Pasted keys often carry a stray space, newline or quotes; strip them so both apps compare the same text.
+const cleanKey = v => String(v == null ? "" : v).trim().replace(/^["\']+|["\']+$/g, "").trim();
+const HAS_ADMIN_KEY = !!cleanKey(process.env.ADMIN_API_KEY);
+const ADMIN_KEY = cleanKey(process.env.ADMIN_API_KEY) || (HOSTED ? "" : DEV_ADMIN_KEY);
 
 const app = express();
 app.set("trust proxy", HOSTED ? 1 : "loopback");
@@ -380,9 +383,9 @@ const loopback = ip => /^(::1|127\.0\.0\.1|::ffff:127\.0\.0\.1)$/.test(String(ip
 app.use("/internal", (req, res, next) => {
   res.set({ "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
   if (!ADMIN_KEY) return res.status(503).json({ error: "The admin link is switched off: set ADMIN_API_KEY on the user app (same value as in the admin app)." });
-  const given = Buffer.from(String(req.get("x-admin-key") || "")), want = Buffer.from(ADMIN_KEY);
+  const given = Buffer.from(cleanKey(req.get("x-admin-key"))), want = Buffer.from(ADMIN_KEY);
   if (given.length !== want.length || !crypto.timingSafeEqual(given, want)) return res.status(401).json({ error: "Admin key mismatch: ADMIN_API_KEY must be exactly the same in the user app and the admin app." });
-  if (!process.env.ADMIN_API_KEY && !loopback(req.ip)) return res.status(403).json({ error: "The built-in test key only works on the same computer. Set ADMIN_API_KEY." });
+  if (!HAS_ADMIN_KEY && !loopback(req.ip)) return res.status(403).json({ error: "The built-in test key only works on the same computer. Set ADMIN_API_KEY." });
   next();
 });
 const storage = () => ({ type: mcol ? "mongodb" : "file", ephemeral: !mcol && HOSTED });
@@ -477,8 +480,8 @@ if (SERVERLESS) {
       process.exit(1);
     }
     console.log("User app running ->  http://localhost:" + PORT);
-    if (!process.env.ADMIN_API_KEY) console.log(HOSTED ? "ADMIN LINK OFF: set ADMIN_API_KEY (same value in the admin app) so the admin app can connect." : "Admin link: using the built-in local test key (works only on this computer). Set ADMIN_API_KEY before putting it online.");
-    else if (process.env.ADMIN_API_KEY.length < 16) console.log("WARNING: ADMIN_API_KEY is short. Use at least 16 random characters.");
+    if (!HAS_ADMIN_KEY) console.log(HOSTED ? "ADMIN LINK OFF: set ADMIN_API_KEY (same value in the admin app) so the admin app can connect." : "Admin link: using the built-in local test key (works only on this computer). Set ADMIN_API_KEY before putting it online.");
+    else if (ADMIN_KEY.length < 16) console.log("WARNING: ADMIN_API_KEY is short. Use at least 16 random characters.");
     if (!process.env.WEBHOOK_SECRET) console.log("Gateway webhook: disabled (set WEBHOOK_SECRET in settings.env if you use one)");
   })).catch(e => { console.error("Could NOT start: " + e.message); process.exit(1); });
-}s
+}
