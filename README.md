@@ -38,11 +38,15 @@ If you already have a `data.json` and later set `MONGODB_URI`, it is imported in
 
 ## Recipes and logo update
 
-This build includes the updated MoodieFoodie logo and the Premium community-recipes frontend. The backend already defines authenticated `POST /recipes` and Premium-only `GET /recipes` routes. Deploy the entire project folder (not only `index.html`) to Vercel so `api/index.js`, `backend.js`, and `vercel.json` are deployed together. The Vercel rewrite sends app/API requests to the backend function. Configure the same required environment variables as the existing deployment, then redeploy.
+This build includes the updated MoodieFoodie logo and Premium cook profiles. The backend defines the authenticated `POST /recipes` route and the Premium-only `GET /people/:id/recipes` route. Deploy the entire project folder (not only `index.html`) to Vercel so `api/index.js`, `backend.js`, and `vercel.json` are deployed together. The Vercel rewrite sends app/API requests to the backend function. Configure the same required environment variables as the existing deployment, then redeploy.
 
 
 ## If the admin app says it is not connected
 Open the admin page: its banner names the cause. Most often `ADMIN_API_KEY` in this project is missing or different from the admin project's value, or one of the projects was not redeployed after the variable was changed. The key must be set in BOTH projects. Test: opening `https://YOUR-USER-APP/internal/health` in a browser should answer `{"error": "Admin key mismatch..."}` (that is the correct, protected answer). An HTML page or a 404 instead means this address is not the user app.
 
 ## How recipes are stored
-Every recipe a user generates (free or Premium) is saved in their account on the device and sent to the server; if the network is down it is retried automatically at the next check-in, and the server ignores duplicates. Only Premium users can VIEW other cooks' recipes (the server enforces this). Recipes generated before this feature existed were never stored and cannot be recovered. The admin app shows "Recipes stored" and a per-user "stored" count so you can see whether saving works.
+Every recipe a user generates (free or Premium) is saved in their account on the device and sent to the server; if the network is down it is retried automatically at the next check-in, and the server ignores duplicates. Only Premium users can VIEW another cook's recipes (the server enforces this). Recipes generated before this feature existed were never stored and cannot be recovered. The admin app shows "Recipes stored" and a per-user "stored" count so you can see whether saving works.
+
+
+## Cook profiles (replaces the old Recipes tab)
+There is no separate Recipes tab any more. A Premium user opens **People**, taps a cook, and sees that cook's profile with every recipe they generated (newest first), each with its **date and time**, ingredients and a View method button. Free users can open a profile but see a Premium prompt instead of the recipes. The server keeps the latest 20 recipes per cook (`MAX_RECIPES_PER_USER`). A cook's email or phone number is never sent, only their name and @username. The old combined `GET /recipes` feed was removed.
