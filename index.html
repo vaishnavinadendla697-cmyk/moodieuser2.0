@@ -326,27 +326,9 @@ if(S.recErr)return box("Could not load recipes",esc(S.recErr),btn("tab","Try aga
 if(!S.recipes)return box("Loading recipes…","","");
 if(!S.recipes.length)return box("No recipes yet","Recipes other cooks generate will appear here.",btn("tab","Refresh"));
 return`${t}<div class="rlist">${S.recipes.map(rcard).join("")}</div>`}
-async function loadRecipes(){
- if(!TOK||!S.prem)return;
- const tok=TOK;S.recErr="";S.recipes=null;
- try{
-  const r=await fetch(API_BASE+"/recipes",{method:"GET",headers:{...authH(),Accept:"application/json"},cache:"no-store"});
-  if(tok!==TOK)return;
-  let d={};try{d=await r.json()}catch(e){throw new Error("The server returned an invalid response ("+r.status+").")}
-  if(r.status===401){forceOut();return}
-  if(r.status===403){S.prem=false;S.until=0;S.recipes=null;S.recErr=d.error||"Your Premium subscription is not active.";save()}
-  else if(!r.ok||!d.ok){throw new Error(d.error||"Recipe request failed ("+r.status+").")}
-  else{S.recipes=Array.isArray(d.items)?d.items:[];S.recErr=""}
- }catch(e){console.error("MoodieFoodie recipe loading error:",e);S.recipes=null;S.recErr=e.message||"Could not load recipes."}
- if(tok===TOK&&S.tab==="recipes")render()
-}
-async function shareRecipe(r){
- if(!TOK)throw new Error("Please log in again.");
- const response=await fetch(API_BASE+"/recipes",{method:"POST",headers:{...authH(),"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(r)});
- let data={};try{data=await response.json()}catch(e){throw new Error("The server returned an invalid response.")}
- if(!response.ok||!data.ok)throw new Error(data.error||"Recipe save failed ("+response.status+").");
- return true
-}
+async function loadRecipes(){if(!TOK||!S.prem)return;const tok=TOK;S.recErr="";try{const r=await fetch(API_BASE+"/recipes",{headers:{Authorization:"Bearer "+tok}});if(tok!==TOK)return;if(r.status==401){forceOut();return}const d=await r.json();if(tok!==TOK)return;
+if(r.status==403){S.prem=false;S.until=0;S.recipes=null;save()}else if(d.ok)S.recipes=d.items;else S.recErr=d.error||"Please try again."}catch(e){S.recErr="Check your internet connection and try again."}if(S.tab=="recipes")render()}
+function shareRecipe(r){if(!TOK)return;fetch(API_BASE+"/recipes",{method:"POST",headers:authH(),body:JSON.stringify(r)}).catch(()=>{})}
 function plist(){if(!S.peopleLoaded)return`<div class="card ok"><p class="mute">Loading registered cooks…</p></div>`;const q=S.q.trim().toLowerCase().replace(/^@/,""),r=S.people.filter(p=>!q||[p.n,p.h,p.b].join(" ").toLowerCase().includes(q));
 return r.length?r.map(prow).join(""):`<div class="card ok"><h3>${q?"No cook found":"No other registered cooks yet"}</h3><p class="mute">${q?"Check the spelling or try their username. You can also invite them to MoodieFoodie.":"Invite a friend to join MoodieFoodie so you can follow them here."}</p><button class="btn sm" data-a="invite">Invite a friend</button></div>`}
 function peopleV(){return`<h2 class="hd" style="margin-bottom:12px">Find cooks</h2><input id="ps" type="search" aria-label="Search cooks" placeholder="Search by name or @username" value="${S.q.replace(/"/g,"&quot;")}" autocomplete="off"><div class="mute" style="margin:-2px 0 12px">${S.q?"Search results":"Suggested for you"}</div><div id="plist">${plist()}</div>`}
@@ -451,7 +433,7 @@ addi:()=>{const c=cap($("#ing").value.replace(/[<>"&'`]/g,"").trim());if(c&&!S.i
 qi:()=>S.ing.push(v),deli:()=>S.ing=S.ing.filter(x=>x!=v),
 gen:()=>{if(!S.ing.length)return S.err="Add at least one ingredient.";
 if(!S.prem&&S.used>=5)return S.modal="limit";
-if(S.cook)return;S.cook=true;Snd.cook();setTimeout(async()=>{S.cook=false;Snd.stop();S.rec=gen();S.used++;S.fresh=true;try{await shareRecipe(S.rec);S.err=""}catch(e){console.error("Recipe publishing failed:",e);S.err="Recipe generated, but publishing failed: "+e.message}save();render();finish()},reduce()?300:2600)},
+if(S.cook)return;S.cook=true;Snd.cook();setTimeout(()=>{S.cook=false;Snd.stop();S.rec=gen();shareRecipe(S.rec);S.used++;S.fresh=true;save();render();finish()},reduce()?300:2600)},
 paywall:()=>S.modal="promo",topay:()=>{S.modal="pay";S.pay.st="form";S.pay.order="MF"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();S.pay.t0=Date.now();S.pay.busy=false},
 close:()=>S.modal=null,chpw:()=>{S.modal="chpw"},chpwgo:()=>{const a=$("#cp0").value,b=$("#cp1").value,c=$("#cp2").value;if(!a)return S.err="Enter your current password.";if(b.length<6)return S.err="New password needs at least 6 characters.";if(b!==c)return S.err="The new passwords do not match.";
 fetch(API_BASE+"/auth/change-password",{method:"POST",headers:authH(),body:JSON.stringify({current:a,next:b})}).then(r=>r.json().then(d=>({s:r.status,d}))).then(({s:st,d})=>{if(st==401&&d.code=="auth"){forceOut();return}if(d.ok){S.modal=null;render();tip("Password changed")}else{S.err=d.error||"Could not change the password.";render()}}).catch(()=>{S.err="Cannot reach the server.";render()})},help:()=>{S.modal="help"},
