@@ -292,7 +292,7 @@ app.get("/people", needUser, (req, res) => {
   res.json({ ok: true, items });
 });
 
-// ---------- recipes: every user's generated recipes are saved; only Premium can read other people's ----------
+// ---------- recipes: every user's generated recipes are saved; only Premium can open a cook's profile to read them ----------
 const cleanList = (a, n, len) => (Array.isArray(a) ? a : []).slice(0, n).map(x => clip(x, len).trim()).filter(Boolean);
 const newestFirst = () => Object.values(db.recipes).sort((a, b) => b.at - a.at);
 app.post("/recipes", needUser, (req, res) => {
@@ -310,13 +310,17 @@ app.post("/recipes", needUser, (req, res) => {
   newestFirst().slice(MAX_RECIPES).forEach(r => delete db.recipes[r.id]);
   save(); res.json({ ok: true });
 });
-app.get("/recipes", needUser, (req, res) => {
-  if (!isPrem(req.user)) return res.status(403).json({ ok: false, error: "Premium is needed to see other cooks' recipes.", code: "premium" });
-  const items = newestFirst().filter(r => r.by !== req.user.key && db.users[r.by]).slice(0, 60).map(({ by, cid, ...r }) => {
-    const pid = pubIdOf(by), name = db.users[by].name;            // never send the author's email or phone number
-    return { ...r, cook: { n: clip(name || "MoodieFoodie Cook", 80), h: handleOf(name, pid), e: emojiOf(pid) } };
-  });
-  res.set("Cache-Control", "no-store"); res.json({ ok: true, items });
+// A Premium user opens one cook's profile and sees every recipe that cook generated (newest first, with date and time).
+// The cook is identified by the same public id /people hands out; the cook's email or phone number is never sent.
+app.get("/people/:id/recipes", needUser, (req, res) => {
+  res.set("Cache-Control", "no-store");
+  if (!isPrem(req.user)) return res.status(403).json({ ok: false, error: "Premium is needed to see a cook's recipes.", code: "premium" });
+  const pid = String(req.params.id || "");
+  if (!/^u_[a-f0-9]{10}$/.test(pid)) return res.status(400).json({ ok: false, error: "Unknown cook." });
+  const cook = Object.values(db.users).find(u => u && u.hash && pubIdOf(u.key) === pid);
+  if (!cook) return res.status(404).json({ ok: false, error: "This cook is no longer available." });
+  const items = newestFirst().filter(r => r.by === cook.key).map(({ by, cid, ...r }) => r);
+  res.json({ ok: true, cook: { id: pid, n: clip(cook.name || "MoodieFoodie Cook", 80), h: handleOf(cook.name, pid), e: emojiOf(pid), self: cook.key === req.user.key }, items });
 });
 
 // ---------- public: tracking ----------
