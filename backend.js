@@ -68,6 +68,7 @@ app.use(async (req, res, next) => {
 });
 
 const AMOUNT = 59, DAY = 864e5, ONLINE_MS = 90 * 1000, MAX_USERS = 50000, MAX_DEVICES = 30000;
+const MAX_RECIPES = 1000, MAX_RECIPES_PER_USER = 20;          // oldest are dropped first
 
 // ---------- database ----------
 // With MONGODB_URI (free MongoDB Atlas) every account, device, payment and session is its own small record.
@@ -269,8 +270,6 @@ app.post("/me/sync", needUser, (req, res) => {
   save(); res.json({ ok: true, user: profile(u) });
 });
 
-const authorOf = u => { const id = pubIdOf(u.key); return { id, n: clip(u.name || "MoodieFoodie Cook", 80), h: handleOf(u.name, id), e: emojiOf(id) }; };
-
 app.get("/people", needUser, (req, res) => {
   const items = Object.values(db.users)
     .filter(u => u && u.hash && u.key !== req.user.key)
@@ -290,46 +289,27 @@ app.get("/people", needUser, (req, res) => {
   res.json({ ok: true, items });
 });
 
-// ---------- recipes ----------
-// Every recipe a user generates is saved here (it is generated in the browser, so the app sends it).
-// Only Premium users can browse the recipes other people generated. This is checked HERE on the server, not just in the app.
-const MAX_RECIPES = 3000, PER_USER_RECIPES = 25;
-const R_MOODS = ["Cozy", "Energetic", "Lazy", "Romantic", "Stressed", "Celebrating"], R_MODES = ["Easy", "Medium", "Hard"];
-const R_STYLES = ["Hyderabadi", "North Indian", "South Indian", "Punjabi", "Bengali", "Gujarati", "Chinese", "Thai", "Italian", "Mexican", "Continental", "Street Style"];
-const R_TYPES = ["Healthy", "Breakfast", "Lunch", "Snack", "Dinner"];
-const cleanTxt = (v, n) => clip(v, n).replace(/[<>]/g, "").replace(/\s+/g, " ").trim();
-const strList = (a, maxItems, maxLen) => (Array.isArray(a) ? a : []).slice(0, maxItems).map(x => cleanTxt(x, maxLen)).filter(Boolean);
-
+// ---------- recipes: every user's generated recipes are saved; only Premium can read other people's ----------
+const cleanList = (a, n, len) => (Array.isArray(a) ? a : []).slice(0, n).map(x => clip(x, len).trim()).filter(Boolean);
+const newestFirst = () => Object.values(db.recipes).sort((a, b) => b.at - a.at);
 app.post("/recipes", needUser, (req, res) => {
-  if (limited(req.user.key, "rcp", 40, 3600e3)) return res.status(429).json({ ok: false, error: "Too many recipes. Please try again later." });
-  const b = req.body || {};
-  const title = cleanTxt(b.title, 120), ing = strList(b.ing, 30, 40), steps = strList(b.steps, 30, 400);
+  const u = req.user, b = req.body || {};
+  if (limited(u.key, "recipe", 30, 10 * 60e3)) return res.status(429).json({ ok: false, error: "Too many recipes. Please wait a few minutes." });
+  const title = clip(b.title, 120).trim(), ing = cleanList(b.ing, 30, 40), steps = cleanList(b.steps, 40, 400);
   if (!title || !ing.length || !steps.length) return res.status(400).json({ ok: false, error: "Incomplete recipe." });
-  const mine = Object.values(db.recipes).filter(r => r.user === req.user.key).sort((a, c) => a.at - c.at);
-  while (mine.length >= PER_USER_RECIPES) delete db.recipes[mine.shift().id];   // keep each person's latest recipes only
-  const all = Object.keys(db.recipes);
-  if (all.length >= MAX_RECIPES) Object.values(db.recipes).sort((a, c) => a.at - c.at).slice(0, all.length - MAX_RECIPES + 1).forEach(r => delete db.recipes[r.id]);
-  const id = "r_" + crypto.randomBytes(6).toString("hex");
-  db.recipes[id] = {
-    id, user: req.user.key, at: Date.now(), title, ing, steps,
-    mood: R_MOODS.includes(b.mood) ? b.mood : "Cozy", mode: R_MODES.includes(b.mode) ? b.mode : "Easy",
-    style: R_STYLES.includes(b.style) ? b.style : "Hyderabadi", types: (Array.isArray(b.types) ? b.types : []).filter(t => R_TYPES.includes(t)),
-    time: clampInt(b.time, 1, 240)
-  };
-  save(); res.json({ ok: true, id });
+  const id = "r_" + crypto.randomBytes(8).toString("hex");
+  db.recipes[id] = { id, by: u.key, at: Date.now(), title, ing, steps, mood: clip(b.mood, 20), mode: clip(b.mode, 10), style: clip(b.style, 30), time: clampInt(b.time, 0, 600), types: cleanList(b.types, 5, 20) };
+  newestFirst().filter(r => r.by === u.key).slice(MAX_RECIPES_PER_USER).forEach(r => delete db.recipes[r.id]);
+  newestFirst().slice(MAX_RECIPES).forEach(r => delete db.recipes[r.id]);
+  save(); res.json({ ok: true });
 });
-
-// Premium only. Other people's recipes, newest first. Authors are shown by display name + @handle only (never email or phone).
-app.get("/recipes/community", needUser, (req, res) => {
-  if (!isPrem(req.user)) return res.status(403).json({ ok: false, error: "Community recipes are a Premium feature.", code: "premium" });
-  const before = Number(req.query.before) || Infinity, limit = clampInt(req.query.limit || 20, 1, 30), q = clip(req.query.q, 60).toLowerCase().trim().replace(/^@/, "");
-  const rows = Object.values(db.recipes)
-    .filter(r => r.user !== req.user.key && db.users[r.user] && r.at < before)
-    .map(r => ({ r, a: authorOf(db.users[r.user]) }))
-    .filter(({ r, a }) => !q || [r.title, r.style, r.mood, r.ing.join(" "), a.n, a.h].join(" ").toLowerCase().includes(q))
-    .sort((x, y) => y.r.at - x.r.at);
-  const items = rows.slice(0, limit).map(({ r, a }) => ({ id: r.id, at: r.at, title: r.title, mood: r.mood, mode: r.mode, style: r.style, types: r.types, time: r.time, ing: r.ing, steps: r.steps, by: a }));
-  res.json({ ok: true, items, more: rows.length > limit });
+app.get("/recipes", needUser, (req, res) => {
+  if (!isPrem(req.user)) return res.status(403).json({ ok: false, error: "Premium is needed to see other cooks' recipes.", code: "premium" });
+  const items = newestFirst().filter(r => r.by !== req.user.key && db.users[r.by]).slice(0, 60).map(({ by, ...r }) => {
+    const pid = pubIdOf(by), name = db.users[by].name;            // never send the author's email or phone number
+    return { ...r, cook: { n: clip(name || "MoodieFoodie Cook", 80), h: handleOf(name, pid), e: emojiOf(pid) } };
+  });
+  res.set("Cache-Control", "no-store"); res.json({ ok: true, items });
 });
 
 // ---------- public: tracking ----------
@@ -414,7 +394,7 @@ app.get("/internal/summary", (req, res) => {
   const now = Date.now(), U = Object.values(db.users), D = Object.values(db.devices), C = Object.values(db.claims), paid = C.filter(c => c.status === "approved");
   const prem = U.filter(isPrem).length;
   res.json({
-    now, storage: storage(), registered: U.length, recipes: Object.keys(db.recipes).length, premiumActive: prem, freeUsers: U.length - prem,
+    now, storage: storage(), registered: U.length, premiumActive: prem, freeUsers: U.length - prem,
     newToday: U.filter(u => now - u.joined < DAY).length, new7d: U.filter(u => now - u.joined < 7 * DAY).length,
     pending: C.filter(c => c.status === "pending").length, paidCount: paid.length, revenue: paid.reduce((s, c) => s + (c.amount || 0), 0),
     onlineDevices: D.filter(d => now - d.last < ONLINE_MS).length, onlineUsers: U.filter(u => now - u.lastSeen < ONLINE_MS).length,
@@ -469,7 +449,7 @@ app.post("/internal/users/reset-password", async (req, res) => {
 // Deletes the account and its sessions. Payment records are kept for your books.
 app.post("/internal/users/delete", (req, res) => {
   const k = (req.body || {}).key; if (!db.users[k]) return res.status(404).json({ error: "No such user." });
-  delete db.users[k]; Object.values(db.recipes).forEach(r => { if (r.user === k) delete db.recipes[r.id]; }); dropSessions(k); Object.values(db.devices).forEach(d => { if (d.user === k) delete d.user; }); save(); res.json({ ok: true });
+  delete db.users[k]; dropSessions(k); Object.values(db.recipes).forEach(r => { if (r.by === k) delete db.recipes[r.id]; }); Object.values(db.devices).forEach(d => { if (d.user === k) delete d.user; }); save(); res.json({ ok: true });
 });
 
 // JSON errors (for example a broken request body) instead of an HTML error page
@@ -501,4 +481,4 @@ if (SERVERLESS) {
     else if (process.env.ADMIN_API_KEY.length < 16) console.log("WARNING: ADMIN_API_KEY is short. Use at least 16 random characters.");
     if (!process.env.WEBHOOK_SECRET) console.log("Gateway webhook: disabled (set WEBHOOK_SECRET in settings.env if you use one)");
   })).catch(e => { console.error("Could NOT start: " + e.message); process.exit(1); });
-}
+}s
