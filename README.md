@@ -34,3 +34,8 @@ If you already have a `data.json` and later set `MONGODB_URI`, it is imported in
 - Good for a few thousand users. For much larger numbers, move to a normal always-on host and a proper per-collection database design.
 - The sign-up / login rate limits are kept per server instance (best effort on Vercel).
 - Free-plan limits and Premium unlocks are checked inside the app (recipes are generated in the browser).
+
+
+## Recipes and logo update
+
+This build includes the updated MoodieFoodie logo and the Premium community-recipes frontend. The backend already defines authenticated `POST /recipes` and Premium-only `GET /recipes` routes. Deploy the entire project folder (not only `index.html`) to Vercel so `api/index.js`, `backend.js`, and `vercel.json` are deployed together. The Vercel rewrite sends app/API requests to the backend function. Configure the same required environment variables as the existing deployment, then redeploy.
