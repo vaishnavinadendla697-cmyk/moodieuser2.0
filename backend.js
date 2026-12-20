@@ -300,15 +300,19 @@ app.post("/recipes", needUser, (req, res) => {
   if (limited(u.key, "recipe", 30, 10 * 60e3)) return res.status(429).json({ ok: false, error: "Too many recipes. Please wait a few minutes." });
   const title = clip(b.title, 120).trim(), ing = cleanList(b.ing, 30, 40), steps = cleanList(b.steps, 40, 400);
   if (!title || !ing.length || !steps.length) return res.status(400).json({ ok: false, error: "Incomplete recipe." });
+  // The app keeps unsent recipes and retries; "cid" makes a retry harmless (same recipe is never stored twice).
+  const cid = /^[\w-]{6,40}$/.test(String(b.cid || "")) ? String(b.cid) : "";
+  if (cid && Object.values(db.recipes).some(r => r.by === u.key && r.cid === cid)) return res.json({ ok: true, dup: true });
+  const now = Date.now(), at = Math.min(now, Math.max(Number(b.at) || now, now - 365 * DAY));   // keep when it was really cooked
   const id = "r_" + crypto.randomBytes(8).toString("hex");
-  db.recipes[id] = { id, by: u.key, at: Date.now(), title, ing, steps, mood: clip(b.mood, 20), mode: clip(b.mode, 10), style: clip(b.style, 30), time: clampInt(b.time, 0, 600), types: cleanList(b.types, 5, 20) };
+  db.recipes[id] = { id, cid, by: u.key, at, title, ing, steps, mood: clip(b.mood, 20), mode: clip(b.mode, 10), style: clip(b.style, 30), time: clampInt(b.time, 0, 600), types: cleanList(b.types, 5, 20) };
   newestFirst().filter(r => r.by === u.key).slice(MAX_RECIPES_PER_USER).forEach(r => delete db.recipes[r.id]);
   newestFirst().slice(MAX_RECIPES).forEach(r => delete db.recipes[r.id]);
   save(); res.json({ ok: true });
 });
 app.get("/recipes", needUser, (req, res) => {
   if (!isPrem(req.user)) return res.status(403).json({ ok: false, error: "Premium is needed to see other cooks' recipes.", code: "premium" });
-  const items = newestFirst().filter(r => r.by !== req.user.key && db.users[r.by]).slice(0, 60).map(({ by, ...r }) => {
+  const items = newestFirst().filter(r => r.by !== req.user.key && db.users[r.by]).slice(0, 60).map(({ by, cid, ...r }) => {
     const pid = pubIdOf(by), name = db.users[by].name;            // never send the author's email or phone number
     return { ...r, cook: { n: clip(name || "MoodieFoodie Cook", 80), h: handleOf(name, pid), e: emojiOf(pid) } };
   });
@@ -391,13 +395,13 @@ app.use("/internal", (req, res, next) => {
 const storage = () => ({ type: mcol ? "mongodb" : "file", ephemeral: !mcol && HOSTED });
 const devicesByUser = () => { const m = {}; Object.values(db.devices).forEach(d => { if (d.user) m[d.user] = (m[d.user] || 0) + 1; }); return m; };
 
-app.get("/internal/health", (req, res) => res.json({ ok: true, now: Date.now(), users: Object.keys(db.users).length, storage: storage() }));
+app.get("/internal/health", (req, res) => res.json({ ok: true, now: Date.now(), users: Object.keys(db.users).length, recipes: Object.keys(db.recipes).length, storage: storage() }));
 
 app.get("/internal/summary", (req, res) => {
   const now = Date.now(), U = Object.values(db.users), D = Object.values(db.devices), C = Object.values(db.claims), paid = C.filter(c => c.status === "approved");
-  const prem = U.filter(isPrem).length;
+  const prem = U.filter(isPrem).length, R = Object.values(db.recipes);
   res.json({
-    now, storage: storage(), registered: U.length, premiumActive: prem, freeUsers: U.length - prem,
+    now, storage: storage(), recipes: R.length, recipeCooks: new Set(R.map(r => r.by)).size, generated: U.reduce((s, u) => s + (u.used || 0), 0), registered: U.length, premiumActive: prem, freeUsers: U.length - prem,
     newToday: U.filter(u => now - u.joined < DAY).length, new7d: U.filter(u => now - u.joined < 7 * DAY).length,
     pending: C.filter(c => c.status === "pending").length, paidCount: paid.length, revenue: paid.reduce((s, c) => s + (c.amount || 0), 0),
     onlineDevices: D.filter(d => now - d.last < ONLINE_MS).length, onlineUsers: U.filter(u => now - u.lastSeen < ONLINE_MS).length,
@@ -406,11 +410,12 @@ app.get("/internal/summary", (req, res) => {
 });
 
 app.get("/internal/users", (req, res) => {
-  const now = Date.now(), devs = devicesByUser(), paidBy = {};
+  const now = Date.now(), devs = devicesByUser(), paidBy = {}, storedBy = {};
+  Object.values(db.recipes).forEach(r => { storedBy[r.by] = (storedBy[r.by] || 0) + 1; });
   Object.values(db.claims).forEach(c => { if (c.status === "approved") paidBy[c.user] = (paidBy[c.user] || 0) + (c.amount || 0); });
   res.json({ now, items: Object.values(db.users).map(u => ({
     key: u.key, name: u.name, id: u.id, joined: u.joined, lastSeen: u.lastSeen || 0, lastLogin: u.lastLogin || 0, loginCount: u.loginCount || 0,
-    premiumUntil: u.premiumUntil || 0, revoked: !!u.revoked, premium: isPrem(u), used: u.used || 0, following: (u.fol || []).length,
+    premiumUntil: u.premiumUntil || 0, revoked: !!u.revoked, premium: isPrem(u), used: u.used || 0, stored: storedBy[u.key] || 0, following: (u.fol || []).length,
     hasPassword: !!u.hash, online: now - (u.lastSeen || 0) < ONLINE_MS, devices: devs[u.key] || 0, paid: paidBy[u.key] || 0
   })).sort((a, b) => b.lastSeen - a.lastSeen) });
 });
