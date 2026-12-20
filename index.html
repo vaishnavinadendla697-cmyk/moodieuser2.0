@@ -183,7 +183,7 @@ if(dal&&i==0&&FORM[S.style][0].includes("Kh")||dal&&i==0&&/Indian|Hyder|Punjabi|
 return clean(`${S.style} ${(f[i]||f[2]).replace("{m}",m)}`)}
 const DISH={Healthy:"Light Bowl",Breakfast:"Morning Plate",Lunch:"Lunch Special",Snack:"Crispy Bites",Dinner:"Night Curry"};
 const SUG=["Onion","Tomato","Potato","Paneer","Rice","Egg","Chicken","Spinach","Capsicum","Curd"];
-let S={user:null,reg:false,by:"email",f:{nm:"",id:"",pw:""},help:{t:"Issue",m:""},rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set(),people:[],peopleLoaded:false,recipes:null,recErr:"",open:new Set(),like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
+let S={user:null,reg:false,by:"email",f:{nm:"",id:"",pw:""},help:{t:"Issue",m:""},rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set(),people:[],peopleLoaded:false,recipes:null,recs:[],recErr:"",open:new Set(),like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
 /* PAYMENT SETUP: money goes to this UPI ID (linked to the owner's bank account). Never put account numbers, PINs or secrets in this file. */
 /* SERVER ADDRESS: when this page is opened from the server (https://your-site/), it talks to that same server automatically.
    Only if you host this page somewhere else, put the server address here, e.g. "https://moodiefoodie.onrender.com" */
@@ -202,8 +202,8 @@ let[a,c,d,e,f,g,hh,j]=H;for(let i=0;i<64;i++){const t1=(j+(r(f,6)^r(f,11)^r(f,25
 [a,c,d,e,f,g,hh,j].forEach((v,i)=>H[i]=(H[i]+v)|0)}return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
 function sha(t){const m="mf:"+t;try{return crypto.subtle.digest("SHA-256",new TextEncoder().encode(m)).then(b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""))}catch(e){return Promise.resolve(sha256js(m))}}
 const shaOld=t=>{try{return btoa(unescape(encodeURIComponent("mf:"+t)))}catch(e){return""}};/* hash format used by older builds on plain http */
-function loadAcct(k){const a=accts()[k];if(!a)return false;S.user={name:a.name,id:a.disp,key:k};S.until=a.until||0;S.prem=!!a.prem&&(!a.until||a.until>Date.now());S.posts=a.posts||[];S.used=a.used||0;S.fol=new Set((a.fol||[]).filter(isRegId));S.pend=a.pend||null;return true}
-function save(){if(!S.user)return;const o=accts()[S.user.key]||{};putAcct({...o,id:S.user.key,name:S.user.name,disp:S.user.id,prem:S.prem,used:S.used,fol:[...S.fol],pend:S.pend||null,until:S.until||0,posts:S.posts});syncSoon();}
+function loadAcct(k){const a=accts()[k];S.recs=[];if(!a)return false;S.recs=Array.isArray(a.recs)?a.recs.slice(-20):[];S.user={name:a.name,id:a.disp,key:k};S.until=a.until||0;S.prem=!!a.prem&&(!a.until||a.until>Date.now());S.posts=a.posts||[];S.used=a.used||0;S.fol=new Set((a.fol||[]).filter(isRegId));S.pend=a.pend||null;return true}
+function save(){if(!S.user)return;const o=accts()[S.user.key]||{};putAcct({...o,id:S.user.key,name:S.user.name,disp:S.user.id,prem:S.prem,used:S.used,fol:[...S.fol],pend:S.pend||null,until:S.until||0,posts:S.posts,recs:S.recs||[]});syncSoon();}
 const LK="mf2:last";
 function setSess(k,rem,tok){try{[localStorage,sessionStorage].forEach(b=>{b.removeItem(SK);b.removeItem(TK)});const b=rem?localStorage:sessionStorage;b.setItem(SK,k);b.setItem(TK,tok||"");rem?localStorage.setItem(LK,JSON.stringify({by:S.by,id:S.f.id})):localStorage.removeItem(LK)}catch(e){}}
 function clrSess(){try{[localStorage,sessionStorage].forEach(b=>{b.removeItem(SK);b.removeItem(TK)})}catch(e){}}
@@ -328,7 +328,14 @@ if(!S.recipes.length)return box("No recipes yet","Recipes other cooks generate w
 return`${t}<div class="rlist">${S.recipes.map(rcard).join("")}</div>`}
 async function loadRecipes(){if(!TOK||!S.prem)return;const tok=TOK;S.recErr="";try{const r=await fetch(API_BASE+"/recipes",{headers:{Authorization:"Bearer "+tok}});if(tok!==TOK)return;if(r.status==401){forceOut();return}const d=await r.json();if(tok!==TOK)return;
 if(r.status==403){S.prem=false;S.until=0;S.recipes=null;save()}else if(d.ok)S.recipes=d.items;else S.recErr=d.error||"Please try again."}catch(e){S.recErr="Check your internet connection and try again."}if(S.tab=="recipes")render()}
-function shareRecipe(r){if(!TOK)return;fetch(API_BASE+"/recipes",{method:"POST",headers:authH(),body:JSON.stringify(r)}).catch(()=>{})}
+/* Every recipe is saved in the account on this device first, then sent to the server. If sending fails (offline, server waking up)
+   it stays in the queue and is retried at the next check-in, so no recipe is lost. The server ignores a recipe it already has (same cid). */
+function queueRecipe(rec){if(!S.user)return;S.recs.push({cid:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),at:Date.now(),title:rec.title,mood:rec.mood,ing:[...rec.ing],mode:rec.mode,types:[...rec.types],style:rec.style,time:rec.time,steps:[...rec.steps]});S.recs=S.recs.slice(-20);save();flushRecipes()}
+let _fl=false;
+async function flushRecipes(){if(_fl||!TOK||!S.user)return;const tok=TOK,key=S.user.key,list=S.recs.filter(r=>!r.sent);if(!list.length)return;_fl=true;
+try{for(const r of list){const x=await fetch(API_BASE+"/recipes",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},body:JSON.stringify(r)});
+if(tok!==TOK||!S.user||S.user.key!==key)return;if(x.status==401){forceOut();return}
+if(x.ok||x.status==400)r.sent=true;else break}save()}catch(e){/* offline: retried at the next check-in */}finally{_fl=false}}
 function plist(){if(!S.peopleLoaded)return`<div class="card ok"><p class="mute">Loading registered cooks…</p></div>`;const q=S.q.trim().toLowerCase().replace(/^@/,""),r=S.people.filter(p=>!q||[p.n,p.h,p.b].join(" ").toLowerCase().includes(q));
 return r.length?r.map(prow).join(""):`<div class="card ok"><h3>${q?"No cook found":"No other registered cooks yet"}</h3><p class="mute">${q?"Check the spelling or try their username. You can also invite them to MoodieFoodie.":"Invite a friend to join MoodieFoodie so you can follow them here."}</p><button class="btn sm" data-a="invite">Invite a friend</button></div>`}
 function peopleV(){return`<h2 class="hd" style="margin-bottom:12px">Find cooks</h2><input id="ps" type="search" aria-label="Search cooks" placeholder="Search by name or @username" value="${S.q.replace(/"/g,"&quot;")}" autocomplete="off"><div class="mute" style="margin:-2px 0 12px">${S.q?"Search results":"Suggested for you"}</div><div id="plist">${plist()}</div>`}
@@ -375,7 +382,7 @@ function authErr(m,raw){S.err=raw?esc(m):m;S.busy=false;render()}
 function ensureAcct(u){if(!accts()[u.key])putAcct({id:u.key,name:esc(u.name),disp:esc(u.disp),prem:false,used:0,fol:[]})}
 function applySub(u){S.prem=!!u.prem;S.until=u.until||0}
 function applyServer(u){if(!S.user)return;S.user.name=esc(u.name);S.user.id=esc(u.disp);applySub(u);S.used=Math.max(S.used||0,u.used||0);if(Array.isArray(u.fol))S.fol=new Set(u.fol.filter(isRegId))}
-function forceOut(){if(!S.user&&!TOK)return;clrSess();TOK="";S.draft="";S.share=false;S.user=null;S.people=[];S.peopleLoaded=false;S.recipes=null;S.open=new Set();S.fol=new Set();S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q="";S.err="Your session ended. Please log in again.";render()}
+function forceOut(){if(!S.user&&!TOK)return;clrSess();TOK="";S.draft="";S.share=false;S.user=null;S.recs=[];S.people=[];S.peopleLoaded=false;S.recipes=null;S.open=new Set();S.fol=new Set();S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q="";S.err="Your session ended. Please log in again.";render()}
 function logoutSrv(){try{if(TOK)fetch(API_BASE+"/auth/logout",{method:"POST",headers:{Authorization:"Bearer "+TOK}}).catch(()=>{})}catch(e){}TOK=""}
 const authH=()=>({"Content-Type":"application/json",Authorization:"Bearer "+TOK});
 let _sy=null;
@@ -433,7 +440,7 @@ addi:()=>{const c=cap($("#ing").value.replace(/[<>"&'`]/g,"").trim());if(c&&!S.i
 qi:()=>S.ing.push(v),deli:()=>S.ing=S.ing.filter(x=>x!=v),
 gen:()=>{if(!S.ing.length)return S.err="Add at least one ingredient.";
 if(!S.prem&&S.used>=5)return S.modal="limit";
-if(S.cook)return;S.cook=true;Snd.cook();setTimeout(()=>{S.cook=false;Snd.stop();S.rec=gen();shareRecipe(S.rec);S.used++;S.fresh=true;save();render();finish()},reduce()?300:2600)},
+if(S.cook)return;S.cook=true;Snd.cook();setTimeout(()=>{S.cook=false;Snd.stop();S.rec=gen();queueRecipe(S.rec);S.used++;S.fresh=true;save();render();finish()},reduce()?300:2600)},
 paywall:()=>S.modal="promo",topay:()=>{S.modal="pay";S.pay.st="form";S.pay.order="MF"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();S.pay.t0=Date.now();S.pay.busy=false},
 close:()=>S.modal=null,chpw:()=>{S.modal="chpw"},chpwgo:()=>{const a=$("#cp0").value,b=$("#cp1").value,c=$("#cp2").value;if(!a)return S.err="Enter your current password.";if(b.length<6)return S.err="New password needs at least 6 characters.";if(b!==c)return S.err="The new passwords do not match.";
 fetch(API_BASE+"/auth/change-password",{method:"POST",headers:authH(),body:JSON.stringify({current:a,next:b})}).then(r=>r.json().then(d=>({s:r.status,d}))).then(({s:st,d})=>{if(st==401&&d.code=="auth"){forceOut();return}if(d.ok){S.modal=null;render();tip("Password changed")}else{S.err=d.error||"Could not change the password.";render()}}).catch(()=>{S.err="Cannot reach the server.";render()})},help:()=>{S.modal="help"},
@@ -447,7 +454,7 @@ else if(r.status=="pending"){us.push(u);try{localStorage.setItem("mf2:utr",JSON.
 else{S.err=r.msg||"We could not verify this payment.";render()}})},
 pay:()=>{const u=$("#upi").value.trim();if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(u))return S.err="Enter a valid UPI ID, like name@okhdfcbank.";
 S.pay.st="wait";setTimeout(()=>{S.prem=true;S.until=Date.now()+30*864e5;S.pay.st="done";save();render();burst()},1800)},
-out:()=>{logoutSrv();S.draft="";S.share=false;clrSess();S.f.pw="";Snd.stop();S.user=null;S.people=[];S.peopleLoaded=false;S.recipes=null;S.open=new Set();S.fol=new Set();S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q="";ping()}};
+out:()=>{logoutSrv();S.draft="";S.share=false;clrSess();S.f.pw="";Snd.stop();S.user=null;S.recs=[];S.people=[];S.peopleLoaded=false;S.recipes=null;S.open=new Set();S.fol=new Set();S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q="";ping()}};
 if(A[a]){const r=A[a]();if(a=="gen"||a=="addi"||a=="qi"||a=="deli"||true)render();
 if(a=="addi")$("#ing")&&$("#ing").focus();
 }});
@@ -462,7 +469,7 @@ setInterval(checkPay,15000);setTimeout(checkPay,1500);
 /* Usage reporting for the admin page: anonymous device id + heartbeat. Also receives Premium approvals/revocations. */
 const DEV=(()=>{try{let d=localStorage.getItem("mf2:dev");if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));localStorage.setItem("mf2:dev",d)}return d}catch(e){return"tmp"+Math.random().toString(36).slice(2,12)}})();
 const standalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
-async function ping(inst){try{const r=await fetch(PAY.api+"/track/ping",{method:"POST",headers:TOK?authH():{"Content-Type":"application/json"},body:JSON.stringify({dev:DEV,standalone:standalone(),installed:!!inst})});if(r.status==401&&TOK){forceOut();return}const d=await r.json(),b=d.sub;if(!b||!S.user)return;
+async function ping(inst){flushRecipes();try{const r=await fetch(PAY.api+"/track/ping",{method:"POST",headers:TOK?authH():{"Content-Type":"application/json"},body:JSON.stringify({dev:DEV,standalone:standalone(),installed:!!inst})});if(r.status==401&&TOK){forceOut();return}const d=await r.json(),b=d.sub;if(!b||!S.user)return;
 if(b.status=="approved"&&S.prem&&b.until&&b.until!=S.until){S.until=b.until;save()}
 if(b.status=="approved"&&!S.prem){S.prem=true;S.until=b.until||Date.now()+30*864e5;S.pend=null;save();render();setTimeout(burst,60);tip("Payment confirmed. You are Premium!")}
 else if(b.status=="revoked"&&S.prem){S.prem=false;S.until=0;save();render()}}catch(e){}}
