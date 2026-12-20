@@ -43,3 +43,6 @@ This build includes the updated MoodieFoodie logo and the Premium community-reci
 
 ## If the admin app says it is not connected
 Open the admin page: its banner names the cause. Most often `ADMIN_API_KEY` in this project is missing or different from the admin project's value, or one of the projects was not redeployed after the variable was changed. The key must be set in BOTH projects. Test: opening `https://YOUR-USER-APP/internal/health` in a browser should answer `{"error": "Admin key mismatch..."}` (that is the correct, protected answer). An HTML page or a 404 instead means this address is not the user app.
+
+## How recipes are stored
+Every recipe a user generates (free or Premium) is saved in their account on the device and sent to the server; if the network is down it is retried automatically at the next check-in, and the server ignores duplicates. Only Premium users can VIEW other cooks' recipes (the server enforces this). Recipes generated before this feature existed were never stored and cannot be recovered. The admin app shows "Recipes stored" and a per-user "stored" count so you can see whether saving works.
