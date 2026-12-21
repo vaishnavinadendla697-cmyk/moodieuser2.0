@@ -185,7 +185,7 @@ if(dal&&i==0&&FORM[S.style][0].includes("Kh")||dal&&i==0&&/Indian|Hyder|Punjabi|
 return clean(`${S.style} ${(f[i]||f[2]).replace("{m}",m)}`)}
 const DISH={Healthy:"Light Bowl",Breakfast:"Morning Plate",Lunch:"Lunch Special",Snack:"Crispy Bites",Dinner:"Night Curry"};
 const SUG=["Onion","Tomato","Potato","Paneer","Rice","Egg","Chicken","Spinach","Capsicum","Curd"];
-let S={user:null,reg:false,by:"email",f:{nm:"",id:"",pw:""},help:{t:"Issue",m:""},rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set(),people:[],peopleLoaded:false,prof:null,recs:[],open:new Set(),like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
+let S={user:null,vf:null,reg:false,by:"email",f:{nm:"",id:"",pw:""},help:{t:"Issue",m:""},rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set(),people:[],peopleLoaded:false,prof:null,recs:[],open:new Set(),like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
 /* PAYMENT SETUP: money goes to this UPI ID (linked to the owner's bank account). Never put account numbers, PINs or secrets in this file. */
 /* SERVER ADDRESS: when this page is opened from the server (https://your-site/), it talks to that same server automatically.
    Only if you host this page somewhere else, put the server address here, e.g. "https://moodiefoodie.onrender.com" */
@@ -280,7 +280,7 @@ const y=($("main")||{}).scrollTop||0,ent=LT!=S.tab;
 const nav=`<nav>${[["cook","🍳","Cook"],["home","📰","Feed"],["people","👥","People"],["me","😋","Me"]].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${S.tab==k?"on":""}"><b>${i}</b>${l}</button>`).join("")}</nav>`;
 a.innerHTML=`${head()}<main class="t-${S.tab}${S.tab=="cook"&&S.rec?" res":""}${ent?" enter":""}">${{home:homeV,cook:cookV,people:peopleV,me:meV}[S.tab]()}</main>${nav}${S.cook?cookingV():""}${S.modal?modalV():""}`;
 if(!ent&&$("main"))$("main").scrollTop=y;LT=S.tab;drawQR()}
-function authV(){const ph=S.by=="phone",v=x=>esc(S.f[x]||"").replace(/`/g,"&#96;");return`<div class="auth">${FL}${logo(84)}<div style="margin:16px 0 6px">${wm(40)}</div><p class="mute">Tell us what is in your kitchen. We will match your mood.</p><p class="devnote" role="note">DO NOT FORGET YOUR PASSWORD!!</p>
+function authV(){if(S.vf)return verifyV();const ph=S.by=="phone",v=x=>esc(S.f[x]||"").replace(/`/g,"&#96;");return`<div class="auth">${FL}${logo(84)}<div style="margin:16px 0 6px">${wm(40)}</div><p class="mute">Tell us what is in your kitchen. We will match your mood.</p><p class="devnote" role="note">DO NOT FORGET YOUR PASSWORD!!</p>
 <div class="tabs"><button type="button" class="chip ${!ph?"on":""}" data-a="by" data-v="email">Email</button><button type="button" class="chip ${ph?"on":""}" data-a="by" data-v="phone">Phone</button></div>
 <form id="authf" class="f card" novalidate>${S.reg?`<input id="nm" name="name" placeholder="Your name" autocomplete="name" value="${v("nm")}">`:""}
 <input id="id" name="username" ${ph?'type="tel" inputmode="numeric" placeholder="10-digit mobile number"':'type="email" placeholder="Email address"'} autocomplete="username" value="${v("id")}">
@@ -385,6 +385,19 @@ if(live)return shell(`${sum}<div class="ok" style="padding:0"><div id="qr" class
 return shell(`${sum}<label class="l">Choose your UPI app</label>${apps.map(x=>`<button class="chip ${P.app==x?"on":""}" data-a="papp" data-v="${x}">${x}</button>`).join("")}<label class="l" for="upi">Your UPI ID</label><input id="upi" placeholder="name@okhdfcbank" autocapitalize="off" autocomplete="off"><div class="err" role="alert">${S.err}</div><button class="btn" data-a="pay" ${P.st=="wait"?"disabled":""}>${P.st=="wait"?"Waiting for approval in "+P.app+"…":"Pay ₹"+PAY.amount}</button><p class="mute" style="text-align:center;margin-bottom:0">Demo mode: no real money is charged. Add your UPI ID in the PAY setup to take real payments.</p>`)}
 function upd(f){f();render()}
 function grab(){["nm","id","pw"].forEach(k=>{const e=$("#"+k);if(e&&e.closest("form"))S.f[k]=e.value})}
+function verifyV(){const v=S.vf;return`<div class="auth">${FL}${logo(84)}<div style="margin:16px 0 6px">${wm(40)}</div><h2 style="font-size:24px;margin:10px 0 6px">Check your email</h2><p class="mute">We sent a 6-digit code to <b>${esc(v.email)}</b>. It works for 10 minutes.</p>
+<form id="vfyf" class="f card" novalidate><input id="vc" name="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code" style="text-align:center;letter-spacing:8px;font-size:22px" value="${esc(v.code||"")}">
+<div class="err" role="alert">${S.err}</div>${v.info?`<p class="mute" style="font-size:13px;margin:0 0 8px">${esc(v.info)}</p>`:""}
+<button class="btn" type="submit" ${S.busy?"disabled":""}>${S.busy?"Please wait…":"Verify and continue"}</button></form>
+<p class="mute" style="font-size:13px">Cannot find it? Check your spam folder.</p>
+<p class="mute"><button type="button" data-a="vfresend" style="color:var(--pink);font-weight:700;text-decoration:underline">Resend code</button> &nbsp;·&nbsp; <button type="button" data-a="vfback" style="color:var(--pink);font-weight:700;text-decoration:underline">Back</button></p></div>`}
+async function doVerify(){if(S.busy||!S.vf)return;const c=($("#vc")||{}).value||"";S.vf.code=c.replace(/\D/g,"").slice(0,6);if(S.vf.code.length!==6){S.err="Enter the 6-digit code from your email.";return render()}
+S.busy=true;S.err="";S.vf.info="";render();
+try{const r=await apiJ("/auth/verify-email",{vt:S.vf.vt,code:S.vf.code});
+if(!r.ok){if(r.code=="restart"){S.vf=null;return authErr(r.error||"Please log in again.")}S.vf.code="";return authErr(r.error||"Wrong code. Please try again.")}
+const wasReg=S.vf.reg;S.vf=null;if(wasReg)Snd.done();enter(r)}catch(e){authErr("Cannot reach the server. Check your internet connection and try again.")}}
+async function resendCode(){if(!S.vf||S.busy)return;S.err="";S.vf.info="";
+try{const r=await apiJ("/auth/resend-code",{vt:S.vf.vt});if(r.ok){S.vf.info="A new code is on its way."}else if(r.code=="restart"){S.vf=null;S.err=r.error||"Please log in again."}else S.err=r.error||"Could not send a new code."}catch(e){S.err="Cannot reach the server. Check your internet connection and try again."}render()}
 function authErr(m,raw){S.err=raw?esc(m):m;S.busy=false;render()}
 function ensureAcct(u){if(!accts()[u.key])putAcct({id:u.key,name:esc(u.name),disp:esc(u.disp),prem:false,used:0,fol:[]})}
 function applySub(u){S.prem=!!u.prem;S.until=u.until||0}
@@ -417,9 +430,10 @@ else{r=await apiJ("/auth/login",{by:S.by,id,password:pw,remember:S.rem});
 if(r.code=="no_account"){const a=accts()[key];
 if(a&&a.h){if(a.h===await sha(pw)||a.h===shaOld(pw)){r=await apiJ("/auth/register",{name:unesc(a.name),by:S.by,id,password:pw,remember:S.rem,migrate:{used:a.used||0,fol:(a.fol||[]).filter(isRegId)}});if(r.ok){delete a.h;putAcct(a)}}else r={ok:false,error:"Wrong password. Please try again."}}}}
 if(!r.ok)return authErr(r.error||"Something went wrong. Please try again.");
+if(r.needVerify){S.vf={vt:r.vt,email:r.email||id,code:"",info:"",reg:S.reg};S.busy=false;S.err="";S.f.pw=S.f.pw;render();return}
 if(S.reg)Snd.done();
 enter(r)}catch(e){authErr("Cannot reach the server. Check your internet connection and try again.")}}
-document.addEventListener("submit",e=>{e.preventDefault();const f=e.target.getAttribute("id");if(f=="authf")doAuth()});
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target.getAttribute("id");if(f=="authf")doAuth();if(f=="vfyf")doVerify()});
 document.addEventListener("change",e=>{if(e.target.id=="rem")S.rem=e.target.checked;if(e.target.id=="ht")S.help.t=e.target.value});
 
 document.addEventListener("click",e=>{
@@ -429,7 +443,7 @@ Snd.unlock();const a=el.dataset.a,v=el.dataset.v;
 if(a=="snd"){Snd.toggle();syncSnd();return}
 grab();S.err="";S.fresh=false;
 const A={
-by:()=>{S.by=v;S.f.id=""},reg:()=>{S.reg=!S.reg;S.f.pw="";},
+vfresend:()=>{resendCode()},vfback:()=>{S.vf=null;S.f.pw=""},by:()=>{S.by=v;S.f.id=""},reg:()=>{S.reg=!S.reg;S.f.pw="";},
 tab:()=>{S.tab=v;S.prof=null;S.open=new Set();if(v=="people")loadPeople()},
 prof:()=>{S.prof={id:v,items:null,err:"",cook:null};S.open=new Set();if(S.prem)loadProf(v);window.scrollTo(0,0)},
 pback:()=>{S.prof=null;S.open=new Set()},
