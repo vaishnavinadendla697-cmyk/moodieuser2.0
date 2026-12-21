@@ -218,13 +218,62 @@ const subOf = u => u.revoked ? { status: "revoked" } : isPrem(u) ? { status: "ap
 const profile = u => ({ key: u.key, name: u.name, disp: u.id, prem: isPrem(u), until: isPrem(u) ? u.premiumUntil : 0, used: u.used || 0, fol: cleanFol(u.fol) });
 function grant(u, days) { u.premiumUntil = Math.max(Date.now(), u.premiumUntil || 0) + days * DAY; u.revoked = false; save(); return u; }
 
+
+// ---------- email verification ----------
+// Email accounts must prove they own the address with a 6-digit code sent by email.
+//  * New account: the code is sent at sign-up; the account only gets a login token after the code is entered.
+//  * Existing account that was never verified: the code is sent at the next login (after the password is right).
+//  * Set VERIFY_EVERY_LOGIN=1 to ask for a fresh code at EVERY login (two-step login).
+// Phone accounts have no email address, so they are not affected.
+const CODE_TTL = 10 * 60e3, CODE_TRIES = 5, RESEND_GAP = 45e3;
+const EVERY_LOGIN = /^(1|true|yes)$/i.test(String(process.env.VERIFY_EVERY_LOGIN || ""));
+const SMTP_READY = () => !!(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+let mailer = null;
+function getMailer() {
+  if (!mailer) {
+    const port = Number(process.env.SMTP_PORT) || 465;
+    mailer = require("nodemailer").createTransport({ host: process.env.SMTP_HOST, port, secure: port === 465, auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } });
+  }
+  return mailer;
+}
+async function sendCodeMail(to, name, code) {
+  if (!SMTP_READY()) {
+    if (HOSTED) throw new Error("Email sending is not set up on the server (SMTP_HOST, SMTP_USER, SMTP_PASS).");
+    console.log("\n[DEV] No SMTP settings, so no email was sent. Verification code for " + to + " is: " + code + "\n");
+    return;
+  }
+  const from = process.env.MAIL_FROM || ("MoodieFoodie <" + process.env.SMTP_USER + ">");
+  const safe = String(name || "there").replace(/[<>&"]/g, "");
+  await getMailer().sendMail({
+    from, to, subject: "Your MoodieFoodie verification code: " + code,
+    text: "Hi " + safe + ",\n\nYour MoodieFoodie verification code is " + code + ".\nIt works for 10 minutes. If you did not try to sign in or sign up, ignore this email.\n",
+    html: "<div style='font-family:system-ui,Arial,sans-serif;max-width:420px;margin:auto;padding:16px'><h2 style='margin:0 0 8px'>MoodieFoodie</h2><p>Hi " + safe + ",</p><p>Your verification code is</p><p style='font-size:32px;letter-spacing:8px;font-weight:700;margin:8px 0'>" + code + "</p><p style='color:#666;font-size:13px'>It works for 10 minutes. If you did not try to sign in or sign up, you can ignore this email.</p></div>"
+  });
+}
+const sha = v => crypto.createHash("sha256").update(String(v)).digest("hex");
+const eqHex = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+const needsEmailCheck = u => u.key.startsWith("e") && (EVERY_LOGIN || !u.emailVerified);
+// Makes a new code for the user, stores only its hash, emails it. Returns the ticket ("vt") the app must send back with the code.
+async function startVerify(u, remember, keepTicket) {
+  const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
+  const vt = keepTicket || crypto.randomBytes(24).toString("base64url");
+  const prev = u.vf;
+  u.vf = { vt: sha(vt), code: sha(vt + ":" + code), exp: Date.now() + CODE_TTL, tries: 0, sentAt: Date.now(), sends: ((prev && Date.now() - prev.firstSend < 3600e3) ? prev.sends : 0) + 1, firstSend: (prev && Date.now() - prev.firstSend < 3600e3) ? prev.firstSend : Date.now(), rem: !!remember };
+  save();
+  try { await sendCodeMail(u.id, u.name, code); }
+  catch (e) { console.error("Could not send the verification email:", e.message); u.vf = prev; save(); throw e; }
+  return vt;
+}
+const MAIL_FAIL = { ok: false, error: "We could not send the verification email. Please try again in a moment.", code: "mail_failed" };
+const needVerifyReply = (u, vt) => ({ ok: true, needVerify: true, vt, email: u.id });
+
 app.post("/auth/register", async (req, res) => {
   if (limited(req.ip, "reg", 10, 3600e3)) return res.status(429).json({ ok: false, error: "Too many sign-ups from this network. Please try again later." });
   const b = req.body || {}, id = normId(b.by, b.id), name = clip(b.name, 80).trim(), pw = b.password;
   if (!name) return res.status(400).json({ ok: false, error: "Enter your name." });
   if (!id) return res.status(400).json({ ok: false, error: b.by === "phone" ? "Enter a valid 10-digit Indian mobile number." : "Enter a valid email address." });
   if (!goodPw(pw)) return res.status(400).json({ ok: false, error: "Password needs at least 6 characters." });
-  const exists = () => db.users[id.key] && db.users[id.key].hash;
+  const exists = () => db.users[id.key] && db.users[id.key].hash && !db.users[id.key].pendingReg;   // a sign-up that never confirmed its email does not own the address
   if (exists()) return res.status(409).json({ ok: false, error: "This account already exists. Please log in.", code: "exists" });
   if (!db.users[id.key] && Object.keys(db.users).length >= MAX_USERS) return res.status(503).json({ ok: false, error: "Sign-ups are temporarily closed." });
   const hash = await hashPw(pw);
@@ -235,6 +284,11 @@ app.post("/auth/register", async (req, res) => {
   const m = b.migrate && typeof b.migrate === "object" ? b.migrate : null;
   u.used = Math.max(u.used || 0, m ? clampInt(m.used, 0, 100000) : 0);
   u.fol = m ? cleanFol(m.fol) : cleanFol(u.fol);
+  if (u.key.startsWith("e")) {
+    // Email account: no login token until the emailed code is entered.
+    u.emailVerified = false; u.pendingReg = true;
+    try { return res.json(needVerifyReply(u, await startVerify(u, !!b.remember))); } catch (e) { return res.status(503).json(MAIL_FAIL); }
+  }
   u.lastSeen = u.lastLogin = Date.now(); u.loginCount = (u.loginCount || 0) + 1;
   res.json({ ok: true, token: newSession(u.key, !!b.remember), user: profile(u) });
 });
@@ -249,8 +303,42 @@ app.post("/auth/login", async (req, res) => {
   if (failCount(fk, 15 * 60e3) >= 8) return res.status(429).json({ ok: false, error: "Too many wrong passwords. Try again in 15 minutes." });
   if (!(await checkPw(clip(b.password, 200), u.hash))) { addFail(fk); return res.status(401).json({ ok: false, error: "Wrong password. Please try again.", code: "bad_password" }); }
   fails.delete(fk);
+  if (needsEmailCheck(u)) {
+    if (limited(req.ip, "vsend", 15, 3600e3)) return res.status(429).json({ ok: false, error: "Too many verification emails requested. Please try again later." });
+    try { return res.json(needVerifyReply(u, await startVerify(u, !!b.remember))); } catch (e) { return res.status(503).json(MAIL_FAIL); }
+  }
   u.lastSeen = u.lastLogin = Date.now(); u.loginCount = (u.loginCount || 0) + 1;
   res.json({ ok: true, token: newSession(u.key, !!b.remember), user: profile(u) });
+});
+
+// Step 2 of sign-up / login for email accounts: the app sends the ticket (vt) it was given plus the 6-digit code from the email.
+const userByTicket = vt => { const h = sha(vt); return Object.values(db.users).find(u => u && u.vf && u.vf.vt === h); };
+app.post("/auth/verify-email", async (req, res) => {
+  if (limited(req.ip, "vcheck", 40, 10 * 60e3)) return res.status(429).json({ ok: false, error: "Too many attempts. Please wait a few minutes." });
+  const b = req.body || {}, vt = clip(b.vt, 80), code = clip(b.code, 12).replace(/\s/g, "");
+  if (!vt) return res.status(400).json({ ok: false, error: "Please log in again.", code: "restart" });
+  const u = userByTicket(vt);
+  if (!u) return res.status(400).json({ ok: false, error: "This verification has expired. Please log in again.", code: "restart" });
+  if (u.vf.exp < Date.now()) { u.vf = null; save(); return res.status(400).json({ ok: false, error: "This code has expired. Please log in again to get a new one.", code: "restart" }); }
+  if (!/^\d{6}$/.test(code)) return res.status(400).json({ ok: false, error: "Enter the 6-digit code from your email." });
+  if (u.vf.tries >= CODE_TRIES) { u.vf = null; save(); return res.status(429).json({ ok: false, error: "Too many wrong codes. Please log in again to get a new code.", code: "restart" }); }
+  if (!eqHex(sha(vt + ":" + code), u.vf.code)) {
+    u.vf.tries++; const left = CODE_TRIES - u.vf.tries; save();
+    return res.status(401).json({ ok: false, error: left > 0 ? "Wrong code. " + left + (left === 1 ? " try" : " tries") + " left." : "Too many wrong codes. Please log in again to get a new code.", code: left > 0 ? "bad_code" : "restart" });
+  }
+  const rem = !!u.vf.rem; u.vf = null; u.emailVerified = true; u.emailVerifiedAt = Date.now(); delete u.pendingReg;
+  u.lastSeen = u.lastLogin = Date.now(); u.loginCount = (u.loginCount || 0) + 1;
+  res.json({ ok: true, token: newSession(u.key, rem), user: profile(u) });
+});
+
+app.post("/auth/resend-code", async (req, res) => {
+  if (limited(req.ip, "vsend", 15, 3600e3)) return res.status(429).json({ ok: false, error: "Too many verification emails requested. Please try again later." });
+  const vt = clip((req.body || {}).vt, 80), u = vt && userByTicket(vt);
+  if (!u) return res.status(400).json({ ok: false, error: "This verification has expired. Please log in again.", code: "restart" });
+  const wait = RESEND_GAP - (Date.now() - u.vf.sentAt);
+  if (wait > 0) return res.status(429).json({ ok: false, error: "Please wait " + Math.ceil(wait / 1000) + " seconds before asking for another code." });
+  if (u.vf.sends >= 5) return res.status(429).json({ ok: false, error: "Too many codes sent. Please try again in an hour." });
+  try { await startVerify(u, u.vf.rem, vt); res.json({ ok: true }); } catch (e) { res.status(503).json(MAIL_FAIL); }
 });
 
 app.post("/auth/logout", (req, res) => { const s = sessionOf(req); if (s) { delete db.sessions[s.hh]; save(); } res.json({ ok: true }); });
@@ -420,7 +508,7 @@ app.get("/internal/users", (req, res) => {
   res.json({ now, items: Object.values(db.users).map(u => ({
     key: u.key, name: u.name, id: u.id, joined: u.joined, lastSeen: u.lastSeen || 0, lastLogin: u.lastLogin || 0, loginCount: u.loginCount || 0,
     premiumUntil: u.premiumUntil || 0, revoked: !!u.revoked, premium: isPrem(u), used: u.used || 0, stored: storedBy[u.key] || 0, following: (u.fol || []).length,
-    hasPassword: !!u.hash, online: now - (u.lastSeen || 0) < ONLINE_MS, devices: devs[u.key] || 0, paid: paidBy[u.key] || 0
+    hasPassword: !!u.hash, emailVerified: !!u.emailVerified || !u.key.startsWith("e"), online: now - (u.lastSeen || 0) < ONLINE_MS, devices: devs[u.key] || 0, paid: paidBy[u.key] || 0
   })).sort((a, b) => b.lastSeen - a.lastSeen) });
 });
 
@@ -491,6 +579,7 @@ if (SERVERLESS) {
     console.log("User app running ->  http://localhost:" + PORT);
     if (!HAS_ADMIN_KEY) console.log(HOSTED ? "ADMIN LINK OFF: set ADMIN_API_KEY (same value in the admin app) so the admin app can connect." : "Admin link: using the built-in local test key (works only on this computer). Set ADMIN_API_KEY before putting it online.");
     else if (ADMIN_KEY.length < 16) console.log("WARNING: ADMIN_API_KEY is short. Use at least 16 random characters.");
+    console.log(SMTP_READY() ? "Email verification: emails are sent through " + process.env.SMTP_HOST : "Email verification: SMTP not set, codes are printed in this window (local testing only). Set SMTP_HOST, SMTP_USER, SMTP_PASS before going online.");
     if (!process.env.WEBHOOK_SECRET) console.log("Gateway webhook: disabled (set WEBHOOK_SECRET in settings.env if you use one)");
   })).catch(e => { console.error("Could NOT start: " + e.message); process.exit(1); });
 }
