@@ -50,3 +50,14 @@ Every recipe a user generates (free or Premium) is saved in their account on the
 
 ## Cook profiles (replaces the old Recipes tab)
 There is no separate Recipes tab any more. A Premium user opens **People**, taps a cook, and sees that cook's profile with every recipe they generated (newest first), each with its **date and time**, ingredients and a View method button. Free users can open a profile but see a Premium prompt instead of the recipes. The server keeps the latest 20 recipes per cook (`MAX_RECIPES_PER_USER`). A cook's email or phone number is never sent, only their name and @username. The old combined `GET /recipes` feed was removed.
+
+
+## Email verification
+Email accounts must confirm their address with a 6-digit code (valid 10 minutes, 5 tries, resend every 45 s).
+- **New sign-up:** account is created, code is emailed, and the person is only logged in after entering it.
+- **Existing accounts:** at their next login (after the right password) they are asked for a code once; after that they log in normally.
+- Set `VERIFY_EVERY_LOGIN=1` to ask for a fresh code at every login.
+- Phone-number accounts have no email, so they are not affected.
+- An email sign-up that was never confirmed does not "own" the address: the real owner can sign up again.
+
+**Required on Vercel:** add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` (and optionally `MAIL_FROM`) in Environment Variables, then Redeploy. Without them, email accounts cannot sign up or log in online (the app says so instead of letting anyone in unverified). See `settings.env` for a Gmail example. Locally, with no SMTP settings, the code is printed in the server window.
